@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>List/Grid Toggle — SS Studio</title>
+<link rel="stylesheet" href="demo-chrome.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15/dist/Flip.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #111118;
+    font-family: 'DM Sans', system-ui, sans-serif;
+    min-height: 100vh;
+    padding-top: 50px;
+    color: #f0f0f2;
+  }
+
+  .demo-wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 4rem 2rem;
+  }
+
+  .list-grid {
+    --list-grid-columns: 3;
+    --list-grid-thumb: 7.5em;
+    display: flex;
+    flex-direction: column;
+    gap: 4em;
+    width: 100%;
+  }
+
+  .list-grid__bar {
+    display: flex;
+    justify-content: center;
+  }
+
+  .list-grid__toggle {
+    position: relative;
+    display: grid;
+    grid-template-columns: 4.5em 4.5em;
+    padding: 0.25em;
+    border-radius: 2em;
+    background-color: rgba(255, 255, 255, 0.08);
+  }
+
+  .list-grid__button {
+    position: relative;
+    z-index: 1;
+    padding: 0.571em 0;
+    border-style: none;
+    background-color: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.875em;
+    line-height: 1.286;
+    cursor: pointer;
+    transition: color 0.3s 0.2s;
+  }
+
+  .list-grid__button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -0.125em;
+    border-radius: 2em;
+  }
+
+  .list-grid__button[aria-pressed="true"] {
+    color: #161513;
+  }
+
+  .list-grid__indicator {
+    position: absolute;
+    top: 0.25em;
+    bottom: 0.25em;
+    left: 0.25em;
+    width: calc(50% - 0.25em);
+    padding: 0;
+    border-radius: 2em;
+    background-color: #f6f3ee;
+    box-shadow: 0 1px 2px 0 rgba(22, 21, 19, 0.08);
+  }
+
+  [data-list-grid-view="grid"] .list-grid__indicator {
+    left: 50%;
+  }
+
+  .list-grid__collection {
+    width: 100%;
+  }
+
+  .list-grid__list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 1.5em;
+    row-gap: 0;
+  }
+
+  [data-list-grid-view="grid"] .list-grid__list {
+    grid-template-columns: repeat(var(--list-grid-columns), minmax(0, 1fr));
+    row-gap: 3em;
+  }
+
+  .list-grid__item {
+    min-width: 0;
+  }
+
+  .list-grid__link {
+    display: grid;
+    grid-template-columns: var(--list-grid-thumb) minmax(0, 2fr) minmax(0, 1fr) auto;
+    grid-template-areas: "line line line line" "media title category year";
+    align-items: center;
+    column-gap: 1.5em;
+    row-gap: 0.75em;
+    padding-bottom: 0.75em;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .list-grid__link:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 0.25em;
+  }
+
+  [data-list-grid-view="grid"] .list-grid__link {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: "media media media" "title category year";
+    column-gap: 0.375em;
+    row-gap: 0.75em;
+    padding-bottom: 0;
+  }
+
+  .list-grid__line {
+    grid-area: line;
+    height: 1px;
+    padding: 0;
+    background-color: rgba(255, 255, 255, 0.15);
+  }
+
+  [data-list-grid-view="grid"] .list-grid__line {
+    grid-area: media;
+    align-self: end;
+  }
+
+  .list-grid__media {
+    grid-area: media;
+    position: relative;
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    border-radius: 0.5em;
+    background-color: #1e1e28;
+  }
+
+  [data-list-grid-view="grid"] .list-grid__media {
+    border-radius: 0.75em;
+  }
+
+  .list-grid__image {
+    position: absolute;
+    top: 0%;
+    left: 0%;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .list-grid__title {
+    grid-area: title;
+    justify-self: start;
+    max-width: 100%;
+    margin-top: 0;
+    margin-bottom: 0;
+    overflow: hidden;
+    font-size: 1.25em;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .list-grid__category {
+    grid-area: category;
+    justify-self: start;
+    margin-top: 0;
+    margin-bottom: 0;
+    padding: 0.667em 1em;
+    border-radius: 100em;
+    background-color: rgba(255, 255, 255, 0.1);
+    font-size: 0.75em;
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+    letter-spacing: 0.06em;
+  }
+
+  .list-grid__year {
+    grid-area: year;
+    justify-self: end;
+    margin-top: 0;
+    margin-bottom: 0;
+    padding: 0.667em 1em;
+    border-radius: 100em;
+    background-color: rgba(255, 255, 255, 0.1);
+    font-size: 0.75em;
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+    letter-spacing: 0.06em;
+  }
+
+  @media (max-width: 767px) {
+    .list-grid {
+      --list-grid-columns: 2;
+      --list-grid-thumb: 5em;
+    }
+
+    .list-grid__link {
+      grid-template-columns: var(--list-grid-thumb) minmax(0, 1fr) auto;
+      grid-template-areas: "line line line" "media title title" "media category year";
+      row-gap: 0.5em;
+    }
+
+    [data-list-grid-view="grid"] .list-grid__link {
+      grid-template-columns: auto auto minmax(0, 1fr);
+      grid-template-areas: "media media media" "title title title" "category year .";
+      row-gap: 0.5em;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="demo-chrome">
+  <div class="demo-chrome__left">
+    <a href="../index.html" class="demo-chrome__back">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8L10 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Playground
+    </a>
+    <span class="demo-chrome__sep"></span>
+    <span class="demo-chrome__title">List / Grid Toggle</span>
+  </div>
+  <a href="https://calendly.com/stanleysmithstudios/30min" target="_blank" class="demo-chrome__cta">
+    Book a call
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </a>
+</header>
+
+<div class="demo-wrap">
+  <div data-list-grid-view="list" data-list-grid-init class="list-grid">
+    <div class="list-grid__bar">
+      <div aria-label="View" role="group" class="list-grid__toggle">
+        <button data-list-grid-toggle="list" type="button" aria-pressed="true" class="list-grid__button">List</button>
+        <button data-list-grid-toggle="grid" type="button" aria-pressed="false" class="list-grid__button">Grid</button>
+        <span data-list-grid-flip aria-hidden="true" class="list-grid__indicator"></span>
+      </div>
+    </div>
+    <div class="list-grid__collection">
+      <div role="list" class="list-grid__list">
+        <div role="listitem" class="list-grid__item">
+          <a href="#" class="list-grid__link">
+            <div data-list-grid-fade="list" class="list-grid__line"></div>
+            <div data-list-grid-flip class="list-grid__media">
+              <img src="https://cdn.prod.website-files.com/6ae0f09c78082dce20d2a080/6ae0f550b25561dab9f65615_list-grid-work-1.avif" loading="lazy" alt="After Hours" class="list-grid__image">
+            </div>
+            <p data-list-grid-fade class="list-grid__title">After Hours</p>
+            <p data-list-grid-fade class="list-grid__category">Photography</p>
+            <p data-list-grid-fade class="list-grid__year">2026</p>
+          </a>
+        </div>
+        <div role="listitem" class="list-grid__item">
+          <a href="#" class="list-grid__link">
+            <div data-list-grid-fade="list" class="list-grid__line"></div>
+            <div data-list-grid-flip class="list-grid__media">
+              <img src="https://cdn.prod.website-files.com/6ae0f09c78082dce20d2a080/6ae0f5504ebda011ac4f1f08_list-grid-work-2.avif" loading="lazy" alt="Still Rooms" class="list-grid__image">
+            </div>
+            <p data-list-grid-fade class="list-grid__title">Still Rooms</p>
+            <p data-list-grid-fade class="list-grid__category">Interiors</p>
+            <p data-list-grid-fade class="list-grid__year">2026</p>
+          </a>
+        </div>
+        <div role="listitem" class="list-grid__item">
+          <a href="#" class="list-grid__link">
+            <div data-list-grid-fade="list" class="list-grid__line"></div>
+            <div data-list-grid-flip class="list-grid__media">
+              <img src="https://cdn.prod.website-files.com/6ae0f09c78082dce20d2a080/6ae0f5507a586fd89d0393f5_list-grid-work-3.avif" loading="lazy" alt="Northern Light" class="list-grid__image">
+            </div>
+            <p data-list-grid-fade class="list-grid__title">Northern Light</p>
+            <p data-list-grid-fade class="list-grid__category">Fashion</p>
+            <p data-list-grid-fade class="list-grid__year">2025</p>
+          </a>
+        </div>
+        <div role="listitem" class="list-grid__item">
+          <a href="#" class="list-grid__link">
+            <div data-list-grid-fade="list" class="list-grid__line"></div>
+            <div data-list-grid-flip class="list-grid__media">
+              <img src="https://cdn.prod.website-files.com/6ae0f09c78082dce20d2a080/6ae0f5516084a38c169288e3_list-grid-work-4.avif" loading="lazy" alt="Leaf Studies" class="list-grid__image">
+            </div>
+            <p data-list-grid-fade class="list-grid__title">Leaf Studies</p>
+            <p data-list-grid-fade class="list-grid__category">Botanical</p>
+            <p data-list-grid-fade class="list-grid__year">2025</p>
+          </a>
+        </div>
+        <div role="listitem" class="list-grid__item">
+          <a href="#" class="list-grid__link">
+            <div data-list-grid-fade="list" class="list-grid__line"></div>
+            <div data-list-grid-flip class="list-grid__media">
+              <img src="https://cdn.prod.website-files.com/6ae0f09c78082dce20d2a080/6ae0f551cf6fb4156ee3b06b_list-grid-work-5.avif" loading="lazy" alt="Airframe" class="list-grid__image">
+            </div>
+            <p data-list-grid-fade class="list-grid__title">Airframe</p>
+            <p data-list-grid-fade class="list-grid__category">Industrial</p>
+            <p data-list-grid-fade class="list-grid__year">2025</p>
+          </a>
+        </div>
+        <div role="listitem" class="list-grid__item">
+          <a href="#" class="list-grid__link">
+            <div data-list-grid-fade="list" class="list-grid__line"></div>
+            <div data-list-grid-flip class="list-grid__media">
+              <img src="https://cdn.prod.website-files.com/6ae0f09c78082dce20d2a080/6ae0f551b25561dab9f65695_list-grid-work-6.avif" loading="lazy" alt="Monolith" class="list-grid__image">
+            </div>
+            <p data-list-grid-fade class="list-grid__title">Monolith</p>
+            <p data-list-grid-fade class="list-grid__category">Set design</p>
+            <p data-list-grid-fade class="list-grid__year">2024</p>
+          </a>
+        </div>
+        <div role="listitem" class="list-grid__item">
+          <a href="#" class="list-grid__link">
+            <div data-list-grid-fade="list" class="list-grid__line"></div>
+            <div data-list-grid-flip class="list-grid__media">
+              <img src="https://cdn.prod.website-files.com/6ae0f09c78082dce20d2a080/6ae0f552ef6ef3974e1e6577_list-grid-work-7.avif" loading="lazy" alt="Low Tide" class="list-grid__image">
+            </div>
+            <p data-list-grid-fade class="list-grid__title">Low Tide</p>
+            <p data-list-grid-fade class="list-grid__category">Editorial</p>
+            <p data-list-grid-fade class="list-grid__year">2024</p>
+          </a>
+        </div>
+        <div role="listitem" class="list-grid__item">
+          <a href="#" class="list-grid__link">
+            <div data-list-grid-fade="list" class="list-grid__line"></div>
+            <div data-list-grid-flip class="list-grid__media">
+              <img src="https://cdn.prod.website-files.com/6ae0f09c78082dce20d2a080/6ae0f5521aa11251e4307687_list-grid-work-8.avif" loading="lazy" alt="Paper Houses" class="list-grid__image">
+            </div>
+            <p data-list-grid-fade class="list-grid__title">Paper Houses</p>
+            <p data-list-grid-fade class="list-grid__category">Architecture</p>
+            <p data-list-grid-fade class="list-grid__year">2024</p>
+          </a>
+        </div>
+        <div role="listitem" class="list-grid__item">
+          <a href="#" class="list-grid__link">
+            <div data-list-grid-fade="list" class="list-grid__line"></div>
+            <div data-list-grid-flip class="list-grid__media">
+              <img src="https://cdn.prod.website-files.com/6ae0f09c78082dce20d2a080/6ae0f553555c5886650a0732_list-grid-work-9.avif" loading="lazy" alt="Field Notes" class="list-grid__image">
+            </div>
+            <p data-list-grid-fade class="list-grid__title">Field Notes</p>
+            <p data-list-grid-fade class="list-grid__category">Campaign</p>
+            <p data-list-grid-fade class="list-grid__year">2023</p>
+          </a>
+        </div>
+        <div role="listitem" class="list-grid__item">
+          <a href="#" class="list-grid__link">
+            <div data-list-grid-fade="list" class="list-grid__line"></div>
+            <div data-list-grid-flip class="list-grid__media">
+              <img src="https://cdn.prod.website-files.com/6ae0f09c78082dce20d2a080/6ae0f553a27e5f783e1b0ecd_list-grid-work-10.avif" loading="lazy" alt="Greenhouse" class="list-grid__image">
+            </div>
+            <p data-list-grid-fade class="list-grid__title">Greenhouse</p>
+            <p data-list-grid-fade class="list-grid__category">Product</p>
+            <p data-list-grid-fade class="list-grid__year">2023</p>
+          </a>
+        </div>
+        <div role="listitem" class="list-grid__item">
+          <a href="#" class="list-grid__link">
+            <div data-list-grid-fade="list" class="list-grid__line"></div>
+            <div data-list-grid-flip class="list-grid__media">
+              <img src="https://cdn.prod.website-files.com/6ae0f09c78082dce20d2a080/6ae0f553aa3ea25eb5edc25c_list-grid-work-11.avif" loading="lazy" alt="Tailwind" class="list-grid__image">
+            </div>
+            <p data-list-grid-fade class="list-grid__title">Tailwind</p>
+            <p data-list-grid-fade class="list-grid__category">Branding</p>
+            <p data-list-grid-fade class="list-grid__year">2022</p>
+          </a>
+        </div>
+        <div role="listitem" class="list-grid__item">
+          <a href="#" class="list-grid__link">
+            <div data-list-grid-fade="list" class="list-grid__line"></div>
+            <div data-list-grid-flip class="list-grid__media">
+              <img src="https://cdn.prod.website-files.com/6ae0f09c78082dce20d2a080/6ae0f55420fc9527d3cace61_list-grid-work-12.avif" loading="lazy" alt="Concrete Garden" class="list-grid__image">
+            </div>
+            <p data-list-grid-fade class="list-grid__title">Concrete Garden</p>
+            <p data-list-grid-fade class="list-grid__category">Landscape</p>
+            <p data-list-grid-fade class="list-grid__year">2021</p>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function initListGridToggle() {
+  gsap.registerPlugin(Flip);
+
+  let reduceMotion = false;
+
+  gsap.matchMedia().add("(prefers-reduced-motion: reduce)", () => {
+    reduceMotion = true;
+    return () => {
+      reduceMotion = false;
+    };
+  });
+
+  const cornerRadius = (el) => parseFloat(getComputedStyle(el).borderTopLeftRadius);
+
+  document.querySelectorAll("[data-list-grid-init]").forEach((root) => {
+    const toggles = root.querySelectorAll("[data-list-grid-toggle]");
+    const shownIn = (el, view) => ["", view].includes(el.getAttribute("data-list-grid-fade"));
+    let flip;
+
+    function setView(view) {
+      root.setAttribute("data-list-grid-view", view);
+      toggles.forEach((toggle) => {
+        toggle.setAttribute("aria-pressed", String(toggle.getAttribute("data-list-grid-toggle") === view));
+      });
+    }
+
+    const startView = root.getAttribute("data-list-grid-view") || "list";
+    setView(startView);
+
+    gsap.set([...root.querySelectorAll("[data-list-grid-fade]")].filter((el) => !shownIn(el, startView)), {
+      autoAlpha: 0,
+    });
+
+    toggles.forEach((toggle) => {
+      toggle.addEventListener("click", () => {
+        const view = toggle.getAttribute("data-list-grid-toggle");
+        if (view === root.getAttribute("data-list-grid-view")) return;
+
+        const fadeTargets = [...root.querySelectorAll("[data-list-grid-fade]")];
+        const flipElements = [...root.querySelectorAll("[data-list-grid-flip]")];
+        const fadeIn = fadeTargets.filter((el) => shownIn(el, view));
+
+        flip?.kill();
+        gsap.killTweensOf(fadeTargets, "opacity,visibility");
+        gsap.killTweensOf(flipElements);
+
+        const opacities = fadeTargets.map((el) => gsap.getProperty(el, "opacity"));
+        const startRadii = flipElements.map((el) => cornerRadius(el) * gsap.getProperty(el, "scaleX"));
+        const state = Flip.getState([...flipElements, ...fadeTargets]);
+
+        gsap.set(fadeTargets, {
+          autoAlpha: (index) => opacities[index],
+        });
+
+        gsap.set(flipElements, {
+          clearProps: "borderRadius",
+        });
+
+        setView(view);
+
+        if (reduceMotion) {
+          gsap.set(fadeTargets, {
+            autoAlpha: (index, el) => (fadeIn.includes(el) ? 1 : 0),
+          });
+          return;
+        }
+
+        const endRadii = flipElements.map(cornerRadius);
+
+        flip = Flip.from(state, {
+          duration: 0.8,
+          ease: "expo.inOut",
+          scale: true,
+          onComplete() {
+            gsap.set(fadeTargets.filter((el) => !fadeIn.includes(el)), {
+              autoAlpha: 0,
+            });
+          },
+        });
+
+        flipElements.forEach((el, index) => {
+          gsap.fromTo(el, {
+            borderRadius: startRadii[index] / gsap.getProperty(el, "scaleX"),
+          }, {
+            borderRadius: endRadii[index],
+            duration: 0.8,
+            ease: "expo.inOut",
+            clearProps: "borderRadius",
+          });
+        });
+
+        const tl = gsap.timeline();
+        tl.to(fadeTargets, {
+          autoAlpha: 0,
+          duration: 0.2,
+          ease: "power1.out",
+        }).to(fadeIn, {
+          autoAlpha: 1,
+          duration: 0.3,
+          ease: "power1.out",
+          stagger: { amount: 0.2 },
+        }, 0.55);
+      });
+    });
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  initListGridToggle();
+});
+</script>
+</body>
+</html>

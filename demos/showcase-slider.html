@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Showcase Slider — SS Studio</title>
+<link rel="stylesheet" href="demo-chrome.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15/dist/gsap.min.js"></script>
+<script src="https://unpkg.com/smooothy"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #111118;
+    font-family: 'DM Sans', system-ui, sans-serif;
+    min-height: 100vh;
+    padding-top: 50px;
+    color: #f0f0f2;
+  }
+
+  .demo-wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .showcase-slider {
+    --showcase-slider-slot: min(26em, 75vw);
+    --showcase-slider-gap: 1.5em;
+    --showcase-slider-grow: 1.7;
+    --showcase-slider-viewer-slot: min(calc(var(--showcase-slider-slot) * var(--showcase-slider-grow)), 90vw);
+    display: flex;
+    flex-direction: column;
+    gap: 2em;
+    width: 100%;
+    min-height: 100svh;
+    padding-top: 2em;
+    padding-bottom: 2em;
+    overflow: hidden;
+    overscroll-behavior-x: contain;
+    user-select: none;
+  }
+
+  .showcase-slider__stage {
+    display: grid;
+    flex-grow: 1;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+  }
+
+  .showcase-slider__collection {
+    grid-row-start: 1;
+    grid-column-start: 1;
+    align-self: center;
+  }
+
+  [data-showcase-slider-status="open"] .showcase-slider__collection {
+    pointer-events: none;
+  }
+
+  .showcase-slider__list {
+    display: flex;
+    overflow: hidden;
+    padding-left: calc(50% - var(--showcase-slider-slot) / 2);
+    touch-action: pan-y;
+  }
+
+  .showcase-slider__item {
+    flex: 0 0 var(--showcase-slider-slot);
+    padding-left: calc(var(--showcase-slider-gap) / 2);
+    padding-right: calc(var(--showcase-slider-gap) / 2);
+  }
+
+  .showcase-slider__card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75em;
+    width: 100%;
+    padding: 0;
+    border-style: none;
+    background-color: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .showcase-slider__card:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 0.25em;
+  }
+
+  .showcase-slider__frame {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: 0.25em;
+    background-color: #d4cec4;
+  }
+
+  .showcase-slider__image {
+    position: absolute;
+    top: 0%;
+    left: -10%;
+    width: 120%;
+    max-width: none;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+
+  .showcase-slider__info {
+    display: flex;
+    justify-content: space-between;
+    gap: 1em;
+    font-size: 0.875em;
+    line-height: 1.286;
+  }
+
+  .showcase-slider__title {
+    font-weight: 500;
+  }
+
+  .showcase-slider__meta {
+    opacity: 0.5;
+  }
+
+  .showcase-slider__gallery-collection {
+    display: none;
+  }
+
+  .showcase-slider__viewer {
+    grid-row-start: 1;
+    grid-column-start: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    pointer-events: none;
+  }
+
+  [data-showcase-slider-status="open"] .showcase-slider__viewer {
+    pointer-events: auto;
+  }
+
+  .showcase-slider__viewer-list {
+    grid-row-start: 1;
+    grid-column-start: 1;
+    display: flex;
+    overflow: hidden;
+    padding-left: calc(50% - var(--showcase-slider-viewer-slot) / 2);
+    visibility: hidden;
+    touch-action: pan-y;
+  }
+
+  [data-showcase-slider-status="open"] .showcase-slider__viewer-list[data-showcase-slider-status="active"] {
+    visibility: visible;
+  }
+
+  .showcase-slider__viewer-item {
+    flex: 0 0 var(--showcase-slider-viewer-slot);
+    padding-left: calc(var(--showcase-slider-gap) / 2);
+    padding-right: calc(var(--showcase-slider-gap) / 2);
+  }
+
+  .showcase-slider__viewer-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: 0.25em;
+    background-color: #d4cec4;
+    cursor: pointer;
+  }
+
+  .showcase-slider__viewer-image {
+    position: absolute;
+    top: 0%;
+    left: -10%;
+    width: 120%;
+    max-width: none;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+
+  .showcase-slider__controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding-left: 2em;
+    padding-right: 2em;
+  }
+
+  .showcase-slider__bar {
+    grid-row-start: 1;
+    grid-column-start: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1em;
+    font-size: 0.875em;
+    line-height: 1.286;
+  }
+
+  .showcase-slider__viewer-bar {
+    grid-row-start: 1;
+    grid-column-start: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1em;
+    font-size: 0.875em;
+    line-height: 1.286;
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  .showcase-slider__label {
+    margin-top: 0;
+    margin-bottom: 0;
+    opacity: 0.5;
+  }
+
+  .showcase-slider__count {
+    margin-top: 0;
+    margin-bottom: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .showcase-slider__crumb {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    min-width: 0;
+  }
+
+  .showcase-slider__back {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    padding: 0.25em 0;
+    border-style: none;
+    background-color: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+
+  .showcase-slider__back:hover {
+    opacity: 0.6;
+  }
+
+  .showcase-slider__back:focus-visible {
+    opacity: 0.6;
+    outline: 2px solid currentColor;
+    outline-offset: 0.125em;
+  }
+
+  .showcase-slider__divider {
+    opacity: 0.35;
+  }
+
+  .showcase-slider__crumb-title {
+    overflow: hidden;
+    font-weight: 500;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .showcase-slider__actions {
+    display: flex;
+    align-items: center;
+    gap: 1em;
+  }
+
+  .showcase-slider__arrows {
+    display: flex;
+    gap: 0.25em;
+  }
+
+  .showcase-slider__arrow {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 2.25em;
+    height: 2.25em;
+    padding: 0;
+    border-style: none;
+    border-radius: 50%;
+    background-color: rgba(240, 240, 242, 0.08);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    transition: background-color 0.2s, opacity 0.2s;
+  }
+
+  .showcase-slider__arrow:hover {
+    background-color: rgba(240, 240, 242, 0.14);
+  }
+
+  .showcase-slider__arrow:focus-visible {
+    background-color: rgba(240, 240, 242, 0.14);
+    outline: 2px solid currentColor;
+    outline-offset: 0.125em;
+  }
+
+  .showcase-slider__arrow:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+
+  .showcase-slider__icon {
+    display: block;
+    width: 1em;
+    height: 1em;
+  }
+</style>
+</head>
+<body>
+
+<header class="demo-chrome">
+  <div class="demo-chrome__left">
+    <a href="../index.html" class="demo-chrome__back">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8L10 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Playground
+    </a>
+    <span class="demo-chrome__sep"></span>
+    <span class="demo-chrome__title">Showcase Slider</span>
+  </div>
+  <a href="https://calendly.com/stanleysmithstudios/30min" target="_blank" class="demo-chrome__cta">
+    Book a call
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </a>
+</header>
+
+<div class="demo-wrap">
+  <div data-preview="false" data-showcase-slider-init data-showcase-slider-status="closed" class="showcase-slider">
+    <div class="showcase-slider__stage">
+      <div data-showcase-slider-collection class="showcase-slider__collection">
+        <div data-showcase-slider-list class="showcase-slider__list">
+          <div data-showcase-slider-item class="showcase-slider__item">
+            <button data-showcase-slider-open type="button" class="showcase-slider__card">
+              <span data-showcase-slider-frame class="showcase-slider__frame"><img data-showcase-slider-image src="https://cdn.prod.website-files.com/6ad8b6ce38e280eba1e2820c/6ad8b78e9cdbdee548ab2a8b_showcase-1-1.avif" alt="After Hours cover" draggable="false" loading="lazy" class="showcase-slider__image"></span>
+              <span data-showcase-slider-info class="showcase-slider__info"><span data-showcase-slider-content="title" class="showcase-slider__title">After Hours</span><span class="showcase-slider__meta">Photography</span></span>
+            </button>
+            <div class="showcase-slider__gallery-collection">
+              <div class="showcase-slider__gallery-list">
+                <div class="showcase-slider__gallery-item">
+                  <img data-showcase-slider-slide src="https://cdn.prod.website-files.com/6ad8b6ce38e280eba1e2820c/6ad8b78ffcd73617fad30563_showcase-1-2.avif" alt="After Hours image 2" loading="lazy" class="showcase-slider__gallery-image">
+                </div>
+                <div class="showcase-slider__gallery-item">
+                  <img data-showcase-slider-slide src="https://cdn.prod.website-files.com/6ad8b6ce38e280eba1e2820c/6ad8b790fcd73617fad305c9_showcase-1-3.avif" alt="After Hours image 3" loading="lazy" class="showcase-slider__gallery-image">
+                </div>
+                <div class="showcase-slider__gallery-item">
+                  <img data-showcase-slider-slide src="https://cdn.prod.website-files.com/6ad8b6ce38e280eba1e2820c/6ad8b79024f6bc8e86441a25_showcase-1-4.avif" alt="After Hours image 4" loading="lazy" class="showcase-slider__gallery-image">
+                </div>
+              </div>
+            </div>
+          </div>
+          <div data-showcase-slider-item class="showcase-slider__item">
+            <button data-showcase-slider-open type="button" class="showcase-slider__card">
+              <span data-showcase-slider-frame class="showcase-slider__frame"><img data-showcase-slider-image src="https://cdn.prod.website-files.com/6ad8b6ce38e280eba1e2820c/6ad8b7910a335859dd4c93ca_showcase-2-1.avif" alt="Still Rooms cover" draggable="false" loading="lazy" class="showcase-slider__image"></span>
+              <span data-showcase-slider-info class="showcase-slider__info"><span data-showcase-slider-content="title" class="showcase-slider__title">Still Rooms</span><span class="showcase-slider__meta">Interiors</span></span>
+            </button>
+            <div class="showcase-slider__gallery-collection">
+              <div class="showcase-slider__gallery-list">
+                <div class="showcase-slider__gallery-item">
+                  <img data-showcase-slider-slide src="https://cdn.prod.website-files.com/6ad8b6ce38e280eba1e2820c/6ad8b79129cabcdcce45499c_showcase-2-2.avif" alt="Still Rooms image 2" loading="lazy" class="showcase-slider__gallery-image">
+                </div>
+                <div class="showcase-slider__gallery-item">
+                  <img data-showcase-slider-slide src="https://cdn.prod.website-files.com/6ad8b6ce38e280eba1e2820c/6ad8b7913aef76976c95b11e_showcase-2-3.avif" alt="Still Rooms image 3" loading="lazy" class="showcase-slider__gallery-image">
+                </div>
+                <div class="showcase-slider__gallery-item">
+                  <img data-showcase-slider-slide src="https://cdn.prod.website-files.com/6ad8b6ce38e280eba1e2820c/6ad8b791c70da142aeeca74c_showcase-2-4.avif" alt="Still Rooms image 4" loading="lazy" class="showcase-slider__gallery-image">
+                </div>
+              </div>
+            </div>
+          </div>
+          <div data-showcase-slider-item class="showcase-slider__item">
+            <button data-showcase-slider-open type="button" class="showcase-slider__card">
+              <span data-showcase-slider-frame class="showcase-slider__frame"><img data-showcase-slider-image src="https://cdn.prod.website-files.com/6ad8b6ce38e280eba1e2820c/6ad8b79124f6bc8e86441a65_showcase-3-1.avif" alt="Northern Light cover" draggable="false" loading="lazy" class="showcase-slider__image"></span>
+              <span data-showcase-slider-info class="showcase-slider__info"><span data-showcase-slider-content="title" class="showcase-slider__title">Northern Light</span><span class="showcase-slider__meta">Fashion</span></span>
+            </button>
+            <div class="showcase-slider__gallery-collection">
+              <div class="showcase-slider__gallery-list">
+                <div class="showcase-slider__gallery-item">
+                  <img data-showcase-slider-slide src="https://cdn.prod.website-files.com/6ad8b6ce38e280eba1e2820c/6ad8b792a32742044d316c21_showcase-3-2.avif" alt="Northern Light image 2" loading="lazy" class="showcase-slider__gallery-image">
+                </div>
+                <div class="showcase-slider__gallery-item">
+                  <img data-showcase-slider-slide src="https://cdn.prod.website-files.com/6ad8b6ce38e280eba1e2820c/6ad8b793d7f07fa0e631d3f1_showcase-3-3.avif" alt="Northern Light image 3" loading="lazy" class="showcase-slider__gallery-image">
+                </div>
+                <div class="showcase-slider__gallery-item">
+                  <img data-showcase-slider-slide src="https://cdn.prod.website-files.com/6ad8b6ce38e280eba1e2820c/6ad8b7939e32f8716253942c_showcase-3-4.avif" alt="Northern Light image 4" loading="lazy" class="showcase-slider__gallery-image">
+                </div>
+              </div>
+            </div>
+          </div>
+          <div data-showcase-slider-item class="showcase-slider__item">
+            <button data-showcase-slider-open type="button" class="showcase-slider__card">
+              <span data-showcase-slider-frame class="showcase-slider__frame"><img data-showcase-slider-image src="https://cdn.prod.website-files.com/6ad8b6ce38e280eba1e2820c/6ad8b793890d4455a3f515a2_showcase-4-1.avif" alt="Leaf Studies cover" draggable="false" loading="lazy" class="showcase-slider__image"></span>
+              <span data-showcase-slider-info class="showcase-slider__info"><span data-showcase-slider-content="title" class="showcase-slider__title">Leaf Studies</span><span class="showcase-slider__meta">Botanical</span></span>
+            </button>
+            <div class="showcase-slider__gallery-collection">
+              <div class="showcase-slider__gallery-list">
+                <div class="showcase-slider__gallery-item">
+                  <img data-showcase-slider-slide src="https://cdn.prod.website-files.com/6ad8b6ce38e280eba1e2820c/6ad8b795a32742044d316d92_showcase-4-2.avif" alt="Leaf Studies image 2" loading="lazy" class="showcase-slider__gallery-image">
+                </div>
+                <div class="showcase-slider__gallery-item">
+                  <img data-showcase-slider-slide src="https://cdn.prod.website-files.com/6ad8b6ce38e280eba1e2820c/6ad8b795054721c5cab9da31_showcase-4-3.avif" alt="Leaf Studies image 3" loading="lazy" class="showcase-slider__gallery-image">
+                </div>
+                <div class="showcase-slider__gallery-item">
+                  <img data-showcase-slider-slide src="https://cdn.prod.website-files.com/6ad8b6ce38e280eba1e2820c/6ad8b79732fa98e3fc106d7c_showcase-4-4.avif" alt="Leaf Studies image 4" loading="lazy" class="showcase-slider__gallery-image">
+                </div>
+              </div>
+            </div>
+          </div>
+          <div data-showcase-slider-item class="showcase-slider__item">
+            <button data-showcase-slider-open type="button" class="showcase-slider__card">
+              <span data-showcase-slider-frame class="showcase-slider__frame"><img data-showcase-slider-image src="https://cdn.prod.website-files.com/6ad8b6ce38e280eba1e2820c/6ad8b7970b1cb572f04b5883_showcase-5-1.avif" alt="Airframe cover" draggable="false" loading="lazy" class="showcase-slider__image"></span>
+              <span data-showcase-slider-info class="showcase-slider__info"><span data-showcase-slider-content="title" class="showcase-slider__title">Airframe</span><span class="showcase-slider__meta">Industrial</span></span>
+            </button>
+            <div class="showcase-slider__gallery-collection">
+              <div class="showcase-slider__gallery-list">
+                <div class="showcase-slider__gallery-item">
+                  <img data-showcase-slider-slide src="https://cdn.prod.website-files.com/6ad8b6ce38e280eba1e2820c/6ad8b79832fa98e3fc106f10_showcase-5-2.avif" alt="Airframe image 2" loading="lazy" class="showcase-slider__gallery-image">
+                </div>
+                <div class="showcase-slider__gallery-item">
+                  <img data-showcase-slider-slide src="https://cdn.prod.website-files.com/6ad8b6ce38e280eba1e2820c/6ad8b79a199ba8b5f2c07db1_showcase-5-3.avif" alt="Airframe image 3" loading="lazy" class="showcase-slider__gallery-image">
+                </div>
+                <div class="showcase-slider__gallery-item">
+                  <img data-showcase-slider-slide src="https://cdn.prod.website-files.com/6ad8b6ce38e280eba1e2820c/6ad8b79a6c1d8fe67d104b95_showcase-5-4.avif" alt="Airframe image 4" loading="lazy" class="showcase-slider__gallery-image">
+                </div>
+              </div>
+            </div>
+          </div>
+          <div data-showcase-slider-item class="showcase-slider__item">
+            <button data-showcase-slider-open type="button" class="showcase-slider__card">
+              <span data-showcase-slider-frame class="showcase-slider__frame"><img data-showcase-slider-image src="https://cdn.prod.website-files.com/6ad8b6ce38e280eba1e2820c/6ad8b79ac70da142aeecad5f_showcase-6-1.avif" alt="Monolith cover" draggable="false" loading="lazy" class="showcase-slider__image"></span>
+              <span data-showcase-slider-info class="showcase-slider__info"><span data-showcase-slider-content="title" class="showcase-slider__title">Monolith</span><span class="showcase-slider__meta">Set design</span></span>
+            </button>
+            <div class="showcase-slider__gallery-collection">
+              <div class="showcase-slider__gallery-list">
+                <div class="showcase-slider__gallery-item">
+                  <img data-showcase-slider-slide src="https://cdn.prod.website-files.com/6ad8b6ce38e280eba1e2820c/6ad8b79bf4940912959dc069_showcase-6-2.avif" alt="Monolith image 2" loading="lazy" class="showcase-slider__gallery-image">
+                </div>
+                <div class="showcase-slider__gallery-item">
+                  <img data-showcase-slider-slide src="https://cdn.prod.website-files.com/6ad8b6ce38e280eba1e2820c/6ad8b79ca9dd89a1d88675b5_showcase-6-3.avif" alt="Monolith image 3" loading="lazy" class="showcase-slider__gallery-image">
+                </div>
+                <div class="showcase-slider__gallery-item">
+                  <img data-showcase-slider-slide src="https://cdn.prod.website-files.com/6ad8b6ce38e280eba1e2820c/6ad8b79da9dd89a1d8867624_showcase-6-4.avif" alt="Monolith image 4" loading="lazy" class="showcase-slider__gallery-image">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div data-showcase-slider-viewer inert class="showcase-slider__viewer">
+        <div data-showcase-slider-viewer-list class="showcase-slider__viewer-list">
+          <div data-showcase-slider-viewer-item role="group" aria-roledescription="slide" class="showcase-slider__viewer-item">
+            <div data-showcase-slider-viewer-frame class="showcase-slider__viewer-frame">
+              <img data-showcase-slider-viewer-image src="https://cdn.prod.website-files.com/6ad8b6ce38e280eba1e2820c/6ad8b78e9cdbdee548ab2a8b_showcase-1-1.avif" alt="" draggable="false" loading="lazy" class="showcase-slider__viewer-image">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="showcase-slider__controls">
+      <div data-showcase-slider-bar class="showcase-slider__bar">
+        <p class="showcase-slider__label">Selected work</p>
+        <p class="showcase-slider__count"><span data-showcase-slider-index>01</span><span> / </span><span data-showcase-slider-total>06</span></p>
+      </div>
+      <div data-showcase-slider-viewer-bar inert class="showcase-slider__viewer-bar">
+        <div class="showcase-slider__crumb">
+          <button data-showcase-slider-close type="button" class="showcase-slider__back">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" class="showcase-slider__icon"><path d="M10 3L5 8L10 13" stroke="currentColor" stroke-width="1.5"></path></svg>
+            <span>All projects</span>
+          </button>
+          <span aria-hidden="true" class="showcase-slider__divider">/</span>
+          <span data-showcase-slider-slot="title" class="showcase-slider__crumb-title"></span>
+        </div>
+        <div class="showcase-slider__actions">
+          <p class="showcase-slider__count"><span data-showcase-slider-index>01</span><span> / </span><span data-showcase-slider-total>04</span></p>
+          <div class="showcase-slider__arrows">
+            <button data-showcase-slider-prev type="button" aria-label="Previous image" class="showcase-slider__arrow">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" class="showcase-slider__icon"><path d="M10 3L5 8L10 13" stroke="currentColor" stroke-width="1.5"></path></svg>
+            </button>
+            <button data-showcase-slider-next type="button" aria-label="Next image" class="showcase-slider__arrow">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" class="showcase-slider__icon"><path d="M6 3L11 8L6 13" stroke="currentColor" stroke-width="1.5"></path></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function initShowcaseSlider() {
+  let reduceMotion = false;
+  gsap.matchMedia().add("(prefers-reduced-motion: reduce)", () => {
+    reduceMotion = true;
+    return () => {
+      reduceMotion = false;
+    };
+  });
+
+  document.querySelectorAll("[data-showcase-slider-init]").forEach((root) => {
+    const parallaxStrength = 8;
+
+    const collection = root.querySelector("[data-showcase-slider-collection]");
+    const list = root.querySelector("[data-showcase-slider-list]");
+    const items = [...list.querySelectorAll("[data-showcase-slider-item]")];
+    const cards = items.map((item) => item.querySelector("[data-showcase-slider-open]"));
+    const frames = items.map((item) => item.querySelector("[data-showcase-slider-frame]"));
+    const images = items.map((item) => item.querySelector("[data-showcase-slider-image]"));
+    const infos = items.map((item) => item.querySelector("[data-showcase-slider-info]"));
+    const viewer = root.querySelector("[data-showcase-slider-viewer]");
+    const viewerTemplate = viewer.querySelector("[data-showcase-slider-viewer-list]");
+    const viewerItemTemplate = viewerTemplate.querySelector("[data-showcase-slider-viewer-item]");
+    const bar = root.querySelector("[data-showcase-slider-bar]");
+    const viewerBar = root.querySelector("[data-showcase-slider-viewer-bar]");
+    const slots = [...root.querySelectorAll("[data-showcase-slider-slot]")];
+    const closeButton = root.querySelector("[data-showcase-slider-close]");
+    const prevButton = root.querySelector("[data-showcase-slider-prev]");
+    const nextButton = root.querySelector("[data-showcase-slider-next]");
+    const setText = (scope, hook, value) => {
+      const element = scope.querySelector(`[data-showcase-slider-${hook}]`);
+      if (element) element.textContent = String(value).padStart(2, "0");
+    };
+
+    const count = items.length;
+    const projects = [];
+    let active = null;
+    let activeIndex = -1;
+    let isOpen = false;
+    let busy = false;
+    let openedByKeyboard = false;
+    let pointerStartX = 0;
+
+    const centerX = (element) => element.getBoundingClientRect().left + element.offsetWidth / 2;
+    const offset = (from, to) => {
+      const a = from.getBoundingClientRect();
+      const b = to.getBoundingClientRect();
+      return { x: a.x - b.x + (a.width - b.width) / 2, y: a.y - b.y + (a.height - b.height) / 2, scale: a.width / b.width };
+    };
+    const matchInput = (slider) => {
+      const slideWidth = slider.viewport.itemWidth || 1;
+      slider.config.dragSensitivity = 1 / slideWidth;
+      slider.config.scrollSensitivity = 2000 / slideWidth;
+    };
+    const wasDrag = (event) => event.detail !== 0 && Math.abs(event.clientX - pointerStartX) > 6;
+
+    const createTrack = (slider, trackImages, loop) => ({
+      slider,
+      loop,
+      setters: trackImages.map((image) => gsap.quickSetter(image, "xPercent")),
+    });
+
+    const renderParallax = (track) => {
+      const { slider } = track;
+      const ratio = slider.viewport.itemWidth / (slider.viewport.wrapperWidth / 2 || 1);
+      const strength = reduceMotion ? 0 : parallaxStrength;
+      track.setters.forEach((setX, index) => {
+        const position = track.loop ? gsap.utils.wrap(-count / 2, count / 2, index + slider.current) : index + slider.current;
+        setX(-position * ratio * strength);
+      });
+    };
+
+    const base = new Smooothy(list, {
+      infinite: true,
+      snap: true,
+      onResize: matchInput,
+      onSlideChange: (current) => setText(bar, "index", current + 1),
+    });
+    const baseTrack = createTrack(base, images, true);
+    setText(bar, "total", count);
+
+    const updateViewer = (current) => {
+      setText(viewerBar, "index", current + 1);
+      prevButton.disabled = current === 0;
+      nextButton.disabled = current === active.frames.length - 1;
+    };
+
+    const buildProject = (index) => {
+      if (projects[index]) return projects[index];
+
+      const sources = [images[index], ...items[index].querySelectorAll("[data-showcase-slider-slide]")];
+      const viewerList = viewerTemplate.cloneNode(false);
+      viewerList.setAttribute("data-showcase-slider-status", "active");
+      viewer.appendChild(viewerList);
+
+      const viewerFrames = [];
+      const viewerImages = [];
+      sources.forEach((source, sourceIndex) => {
+        const viewerItem = viewerItemTemplate.cloneNode(true);
+        const viewerFrame = viewerItem.querySelector("[data-showcase-slider-viewer-frame]");
+        const viewerImage = viewerItem.querySelector("[data-showcase-slider-viewer-image]");
+        ["src", "srcset", "sizes", "alt"].forEach((attribute) => {
+          if (source.hasAttribute(attribute)) viewerImage.setAttribute(attribute, source.getAttribute(attribute));
+          else viewerImage.removeAttribute(attribute);
+        });
+        viewerItem.setAttribute("aria-label", `${sourceIndex + 1} of ${sources.length}`);
+        viewerFrame.addEventListener("click", (event) => {
+          if (!wasDrag(event) && !busy) projects[index].slider.target = -sourceIndex;
+        });
+        viewerList.appendChild(viewerItem);
+        viewerFrames.push(viewerFrame);
+        viewerImages.push(viewerImage);
+      });
+
+      const slider = new Smooothy(viewerList, {
+        infinite: false,
+        snap: true,
+        onResize: matchInput,
+        onSlideChange: (current) => updateViewer(current),
+      });
+      viewerList.addEventListener("scroll", () => {
+        viewerList.scrollLeft = 0;
+      });
+
+      projects[index] = {
+        list: viewerList,
+        slider,
+        frames: viewerFrames,
+        images: viewerImages,
+        track: createTrack(slider, viewerImages, false),
+      };
+      return projects[index];
+    };
+
+    const setOpen = (open) => {
+      isOpen = open;
+      root.setAttribute("data-showcase-slider-status", open ? "open" : "closed");
+      collection.inert = open;
+      viewer.inert = !open;
+      viewerBar.inert = !open;
+      base.paused = open;
+    };
+
+    const open = (index, fromKeyboard) => {
+      if (busy || isOpen) return;
+      busy = true;
+      activeIndex = index;
+      openedByKeyboard = fromKeyboard;
+      base.target = base.current;
+      projects.forEach((project) => project.list.removeAttribute("data-showcase-slider-status"));
+      active = buildProject(index);
+      active.list.setAttribute("data-showcase-slider-status", "active");
+      setOpen(true);
+
+      active.slider.current = active.slider.target = 0;
+      active.slider.paused = false;
+      active.slider.resize();
+      renderParallax(active.track);
+      updateViewer(0);
+      setText(viewerBar, "total", active.frames.length);
+      slots.forEach((slot) => {
+        const content = items[index].querySelector(`[data-showcase-slider-content="${slot.getAttribute("data-showcase-slider-slot")}"]`);
+        slot.replaceChildren(...(content ? content.cloneNode(true).childNodes : []));
+      });
+
+      const move = offset(frames[index], active.frames[0]);
+      const push = root.offsetWidth * 0.35;
+      const tl = gsap.timeline({
+        defaults: { ease: "expo.inOut" },
+        onComplete: () => { busy = false; },
+      });
+
+      tl.set(frames[index], { autoAlpha: 0 })
+        .fromTo(active.frames[0], { x: move.x, y: move.y, scale: move.scale }, { x: 0, y: 0, scale: 1, duration: 1.1 })
+        .fromTo(active.images[0], { xPercent: gsap.getProperty(images[index], "xPercent") }, { xPercent: gsap.getProperty(active.images[0], "xPercent"), duration: 1.1 }, "<")
+        .to(cards.filter((card, cardIndex) => cardIndex !== index), { x: (cardIndex, card) => Math.sign(centerX(card) - centerX(cards[index])) * push, autoAlpha: 0, duration: 1 }, "<")
+        .to([infos[index], bar], { autoAlpha: 0, duration: 0.3, ease: "power1.out" }, "<")
+        .fromTo(active.frames.slice(1), { x: push * 0.6, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 1, ease: "expo.out", stagger: 0.05 }, "<+=0.6")
+        .fromTo([viewerBar, ...slots], { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, ease: "power1.out" }, "<");
+      if (fromKeyboard) tl.call(() => closeButton.focus({ preventScroll: true }), null, 0.65);
+      if (reduceMotion) tl.progress(1);
+    };
+
+    const close = () => {
+      if (busy || !isOpen) return;
+      busy = true;
+      const current = active.slider.currentSlide;
+      const frame = active.frames[current];
+      const keyboardInside = root.contains(document.activeElement) && document.activeElement.matches(":focus-visible");
+      const move = offset(frames[activeIndex], frame);
+      const push = root.offsetWidth * 0.35;
+
+      const tl = gsap.timeline({
+        defaults: { ease: "expo.inOut" },
+        onComplete: () => {
+          gsap.set([...active.frames, ...cards], { clearProps: "transform,opacity,visibility" });
+          active.slider.paused = true;
+          setOpen(false);
+          busy = false;
+          if (openedByKeyboard || keyboardInside) cards[activeIndex].focus({ preventScroll: true });
+        },
+      });
+
+      tl.to(frame, { x: `+=${move.x}`, y: `+=${move.y}`, scale: move.scale, duration: 1.1 })
+        .to(active.images[current], { xPercent: gsap.getProperty(images[activeIndex], "xPercent"), duration: 1.1 }, "<")
+        .to(active.frames.filter((other) => other !== frame), { x: (frameIndex, other) => Math.sign(centerX(other) - centerX(frame)) * push * 0.6, autoAlpha: 0, duration: 0.6, ease: "power3.in" }, "<")
+        .to([viewerBar, ...slots], { autoAlpha: 0, duration: 0.3, ease: "power1.out" }, "<")
+        .to(cards.filter((card, cardIndex) => cardIndex !== activeIndex), { x: 0, autoAlpha: 1, duration: 1 }, "<+=0.1")
+        .to([infos[activeIndex], bar], { autoAlpha: 1, duration: 0.5, ease: "power1.out" }, 0.8)
+        .set(frames[activeIndex], { autoAlpha: 1 }, "<")
+        .to(frame, { autoAlpha: 0, duration: 0.3, ease: "power1.out" }, "<");
+      if (reduceMotion) tl.progress(1);
+    };
+
+    root.addEventListener("pointerdown", (event) => { pointerStartX = event.clientX; }, true);
+
+    cards.forEach((card, index) => {
+      card.addEventListener("click", (event) => {
+        if (!wasDrag(event)) open(index, event.detail === 0);
+      });
+      card.addEventListener("focus", () => {
+        if (isOpen || !card.matches(":focus-visible")) return;
+        base.target = -index + count * Math.round((base.target + index) / count);
+      });
+    });
+
+    list.addEventListener("scroll", () => { list.scrollLeft = 0; });
+    closeButton.addEventListener("click", close);
+    prevButton.addEventListener("click", () => active.slider.goToPrev());
+    nextButton.addEventListener("click", () => active.slider.goToNext());
+
+    document.addEventListener("keydown", (event) => {
+      if (isOpen) {
+        if (event.key === "Escape") close();
+        if (event.key === "ArrowRight") nextButton.click();
+        if (event.key === "ArrowLeft") prevButton.click();
+      }
+    });
+
+    gsap.ticker.add(() => {
+      if (!isOpen) {
+        base.update();
+        renderParallax(baseTrack);
+      }
+      if (isOpen && !busy) {
+        active.slider.update();
+        renderParallax(active.track);
+      }
+    });
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  initShowcaseSlider();
+});
+</script>
+</body>
+</html>
