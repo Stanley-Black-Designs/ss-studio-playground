@@ -98,3 +98,12 @@ html { -webkit-font-smoothing: antialiased; }
 @media (min-width: 601px) {
   .demo-chrome-mobile-cta { display: none; }
 }
+
+/* Light-background variant */
+.demo-chrome--light {
+  background: rgba(240,235,227,0.92);
+  border-bottom-color: rgba(10,10,10,0.08);
+}
+.demo-chrome--light .demo-chrome__back { color: rgba(10,10,10,0.5); }
+.demo-chrome--light .demo-chrome__back:hover { color: rgba(10,10,10,0.9); }
+.demo-chrome--light .demo-chrome__title { color: rgba(10,10,10,0.6); }

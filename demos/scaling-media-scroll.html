@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scaling Media on Scroll — Stanley Smith Studios</title>
+  <link rel="stylesheet" href="demo-chrome.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    @font-face {
+      font-family: 'NeueMontreal';
+      src: url('../fonts/NeueMontreal-Regular.otf') format('opentype');
+      font-weight: 400;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'NeueMontreal';
+      src: url('../fonts/NeueMontreal-Medium.otf') format('opentype');
+      font-weight: 500;
+      font-style: normal;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #f0ebe3;
+      color: #0a0a0a;
+      font-family: 'NeueMontreal', 'Inter', Arial, sans-serif;
+      font-weight: 400;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ---- Intro section ---- */
+    .scaling-intro {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 0 48px 80px;
+    }
+
+    .scaling-intro__eyebrow {
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.4;
+      margin-bottom: 24px;
+    }
+
+    .scaling-intro__heading {
+      font-size: clamp(2.8rem, 7vw, 6rem);
+      font-weight: 500;
+      line-height: 1.0;
+      letter-spacing: -0.03em;
+      max-width: 14ch;
+    }
+
+    /* ---- Scaling media section ---- */
+    .scaling-media__wrap {
+      position: relative;
+      padding: 0 0 200px;
+    }
+
+    .scaling-media__sticky {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .scaling-media__inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .scaling-media__item {
+      position: absolute;
+      border-radius: 16px;
+      overflow: hidden;
+      will-change: transform, opacity;
+    }
+
+    .scaling-media__item img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* ---- Outro section ---- */
+    .scaling-outro {
+      min-height: 60vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 80px 48px;
+    }
+
+    .scaling-outro__heading {
+      font-size: clamp(2rem, 5vw, 4rem);
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+      max-width: 18ch;
+      margin-bottom: 24px;
+    }
+
+    .scaling-outro__body {
+      font-size: 1.1rem;
+      line-height: 1.6;
+      opacity: 0.5;
+      max-width: 440px;
+    }
+
+    @media (max-width: 600px) {
+      .scaling-intro { padding: 0 24px 60px; }
+      .scaling-outro { padding: 60px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="demo-chrome demo-chrome--light">
+    <a class="demo-chrome__back" href="../index.html">← Back</a>
+    <span class="demo-chrome__title">Scaling Media on Scroll</span>
+    <a class="demo-chrome__cta" href="https://calendly.com/stanleysmithstudios/30min" target="_blank" rel="noopener">Book a call</a>
+  </div>
+
+  <section class="scaling-intro">
+    <p class="scaling-intro__eyebrow">Scroll interaction</p>
+    <h1 class="scaling-intro__heading">Media that breathes with your scroll.</h1>
+  </section>
+
+  <div data-scaling-media-scroll-wrap>
+    <div class="scaling-media__wrap">
+      <div class="scaling-media__sticky">
+        <div class="scaling-media__inner" data-scaling-media-scroll-inner>
+
+          <div class="scaling-media__item" data-scaling-media-scroll-item data-index="0"
+            style="width: 60vw; height: 70vh; z-index: 5;">
+            <img src="https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=1200&q=80" alt="" crossorigin="anonymous">
+          </div>
+
+          <div class="scaling-media__item" data-scaling-media-scroll-item data-index="1"
+            style="width: 42vw; height: 54vh; z-index: 4; transform: translateX(-34%) translateY(8%);">
+            <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=800&q=80" alt="" crossorigin="anonymous">
+          </div>
+
+          <div class="scaling-media__item" data-scaling-media-scroll-item data-index="2"
+            style="width: 42vw; height: 54vh; z-index: 4; transform: translateX(34%) translateY(-8%);">
+            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&q=80" alt="" crossorigin="anonymous">
+          </div>
+
+          <div class="scaling-media__item" data-scaling-media-scroll-item data-index="3"
+            style="width: 30vw; height: 40vh; z-index: 3; transform: translateX(-55%) translateY(-20%);">
+            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&q=80" alt="" crossorigin="anonymous">
+          </div>
+
+          <div class="scaling-media__item" data-scaling-media-scroll-item data-index="4"
+            style="width: 30vw; height: 40vh; z-index: 3; transform: translateX(55%) translateY(20%);">
+            <img src="https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?w=600&q=80" alt="" crossorigin="anonymous">
+          </div>
+
+        </div>
+      </div>
+
+      <!-- scroll spacer so sticky runs long enough -->
+      <div style="height: 300vh;"></div>
+    </div>
+  </div>
+
+  <section class="scaling-outro">
+    <h2 class="scaling-outro__heading">Every pixel placed with purpose.</h2>
+    <p class="scaling-outro__body">We design and build digital experiences that hold up under scrutiny — and delight on first contact.</p>
+  </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js"></script>
+  <script>
+    gsap.registerPlugin(ScrollTrigger);
+
+    function initScalingMediaScroll() {
+      const wraps = document.querySelectorAll('[data-scaling-media-scroll-wrap]');
+
+      wraps.forEach(function(wrap) {
+        const items = wrap.querySelectorAll('[data-scaling-media-scroll-item]');
+
+        // Set initial state: items are scaled down and invisible
+        gsap.set(items, { scale: 0.6, opacity: 0 });
+
+        // Staggered scale-in as user scrolls into the sticky section
+        gsap.to(items, {
+          scale: 1,
+          opacity: 1,
+          duration: 1,
+          stagger: 0.08,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: wrap,
+            start: 'top 60%',
+            end: 'top top',
+            scrub: 0.8,
+          }
+        });
+
+        // Scale out the foreground image as scroll progresses
+        const foreground = wrap.querySelector('[data-scaling-media-scroll-item][data-index="0"]');
+        if (foreground) {
+          gsap.fromTo(foreground, { scale: 1 }, {
+            scale: 1.15,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: wrap,
+              start: 'top top',
+              end: 'bottom 50%',
+              scrub: 1,
+            }
+          });
+        }
+
+        // Background items drift slightly apart
+        items.forEach(function(item) {
+          const idx = parseInt(item.dataset.index);
+          if (idx === 0) return;
+          const dir = idx % 2 === 0 ? 1 : -1;
+          gsap.to(item, {
+            y: dir * 40,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: wrap,
+              start: 'top top',
+              end: 'bottom 50%',
+              scrub: 1.5,
+            }
+          });
+        });
+      });
+    }
+
+    initScalingMediaScroll();
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
+  <script src="lenis-init.js"></script>
+</body>
+</html>
