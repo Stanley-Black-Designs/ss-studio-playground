@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Multi Step Form (Receipt) — Stanley Smith Studios</title>
+  <link rel="stylesheet" href="demo-chrome.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    @font-face {
+      font-family: 'NeueMontreal';
+      src: url('../fonts/NeueMontreal-Regular.otf') format('opentype');
+      font-weight: 400;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'NeueMontreal';
+      src: url('../fonts/NeueMontreal-Medium.otf') format('opentype');
+      font-weight: 500;
+      font-style: normal;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #cbc1b0;
+      color: #0a0a0a;
+      font-family: 'NeueMontreal', 'Inter', Arial, sans-serif;
+      font-weight: 400;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .step-form__outer {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: calc(100vh - 56px);
+      padding: 40px 24px;
+    }
+
+    .step-form__layout {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 24px;
+      width: 100%;
+      max-width: 860px;
+      align-items: start;
+    }
+
+    /* ---- Form panel ---- */
+    .step-form__panel {
+      background: #f5f0e8;
+      border-radius: 20px;
+      padding: 48px 40px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .step-form__steps-wrap {
+      position: relative;
+    }
+
+    .step-form__step {
+      display: none;
+    }
+    .step-form__step.is-active {
+      display: block;
+    }
+
+    .step-form__eyebrow {
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.45;
+      margin-bottom: 24px;
+    }
+
+    .step-form__heading {
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 500;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 32px;
+    }
+
+    .step-form__field {
+      margin-bottom: 20px;
+    }
+
+    .step-form__label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      opacity: 0.5;
+      margin-bottom: 8px;
+    }
+
+    .step-form__input,
+    .step-form__select,
+    .step-form__textarea {
+      width: 100%;
+      background: #ede8df;
+      border: 1px solid rgba(10,10,10,0.1);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-family: inherit;
+      font-size: 1rem;
+      color: #0a0a0a;
+      outline: none;
+      transition: border-color 0.2s;
+      -webkit-appearance: none;
+    }
+
+    .step-form__input:focus,
+    .step-form__select:focus,
+    .step-form__textarea:focus {
+      border-color: rgba(10,10,10,0.35);
+    }
+
+    .step-form__textarea {
+      resize: none;
+      min-height: 100px;
+    }
+
+    .step-form__options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .step-form__option {
+      background: #ede8df;
+      border: 1.5px solid transparent;
+      border-radius: 10px;
+      padding: 14px 16px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: #0a0a0a;
+      text-align: left;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .step-form__option:hover,
+    .step-form__option.is-selected {
+      border-color: #0a0a0a;
+      background: #e4dfd5;
+    }
+
+    .step-form__actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 36px;
+    }
+
+    .step-form__btn {
+      flex: 1;
+      padding: 15px 24px;
+      border-radius: 100px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+
+    .step-form__btn:hover { opacity: 0.85; transform: translateY(-1px); }
+    .step-form__btn:active { transform: translateY(0); }
+
+    .step-form__btn--next {
+      background: #0a0a0a;
+      color: #f5f0e8;
+    }
+
+    .step-form__btn--back {
+      background: #ede8df;
+      color: #0a0a0a;
+      flex: 0 0 auto;
+      padding-left: 20px;
+      padding-right: 20px;
+    }
+
+    /* Progress dots */
+    .step-form__progress {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 36px;
+    }
+
+    .step-form__dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(10,10,10,0.2);
+      transition: background 0.3s, transform 0.3s;
+    }
+
+    .step-form__dot.is-active {
+      background: #0a0a0a;
+      transform: scale(1.4);
+    }
+
+    /* ---- Receipt sidebar ---- */
+    .step-form__receipt {
+      background: #f5f0e8;
+      border-radius: 20px;
+      padding: 32px 28px;
+      position: sticky;
+      top: 72px;
+    }
+
+    .step-form__receipt-title {
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.4;
+      margin-bottom: 24px;
+    }
+
+    .step-form__receipt-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(10,10,10,0.08);
+      min-height: 42px;
+    }
+
+    .step-form__receipt-row:last-child { border-bottom: none; }
+
+    .step-form__receipt-label {
+      font-size: 0.72rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      opacity: 0.4;
+    }
+
+    .step-form__receipt-value {
+      font-size: 0.95rem;
+      min-height: 1.2em;
+      transition: opacity 0.2s;
+      word-break: break-word;
+    }
+
+    .step-form__receipt-value:empty::before {
+      content: '—';
+      opacity: 0.25;
+    }
+
+    /* Done state */
+    .step-form__done {
+      text-align: center;
+      padding: 20px 0;
+    }
+
+    .step-form__done-icon {
+      width: 56px;
+      height: 56px;
+      background: #0a0a0a;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+    }
+
+    .step-form__done-icon svg { color: #f5f0e8; }
+
+    .step-form__done h3 {
+      font-size: 1.5rem;
+      font-weight: 500;
+      margin-bottom: 10px;
+    }
+
+    .step-form__done p { opacity: 0.5; font-size: 0.9rem; }
+
+    @media (max-width: 700px) {
+      .step-form__layout { grid-template-columns: 1fr; }
+      .step-form__receipt { position: static; order: 2; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="demo-chrome demo-chrome--light">
+    <a class="demo-chrome__back" href="../index.html">← Back</a>
+    <span class="demo-chrome__title">Multi Step Form (Receipt)</span>
+    <a class="demo-chrome__cta" href="https://calendly.com/stanleysmithstudios/30min" target="_blank" rel="noopener">Book a call</a>
+  </div>
+
+  <div class="step-form__outer">
+    <div class="step-form__layout" data-step-form-init>
+
+      <!-- Form panel -->
+      <div class="step-form__panel" data-step-form-panel>
+        <div class="step-form__progress" data-step-form-progress>
+          <div class="step-form__dot is-active"></div>
+          <div class="step-form__dot"></div>
+          <div class="step-form__dot"></div>
+          <div class="step-form__dot"></div>
+        </div>
+
+        <div class="step-form__steps-wrap" data-step-form-steps>
+
+          <!-- Step 1 -->
+          <div class="step-form__step is-active" data-step-form-step="1">
+            <p class="step-form__eyebrow">Step 1 of 4</p>
+            <h2 class="step-form__heading">What's your name?</h2>
+            <div class="step-form__field">
+              <label class="step-form__label">First name</label>
+              <input class="step-form__input" type="text" placeholder="Jane" data-step-form-field="first-name">
+            </div>
+            <div class="step-form__field">
+              <label class="step-form__label">Last name</label>
+              <input class="step-form__input" type="text" placeholder="Smith" data-step-form-field="last-name">
+            </div>
+            <div class="step-form__actions">
+              <button class="step-form__btn step-form__btn--next" data-step-form-next>Continue →</button>
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="step-form__step" data-step-form-step="2">
+            <p class="step-form__eyebrow">Step 2 of 4</p>
+            <h2 class="step-form__heading">What service do you need?</h2>
+            <div class="step-form__options">
+              <button class="step-form__option" data-step-form-option data-step-form-field="service" data-value="Brand Identity">Brand Identity</button>
+              <button class="step-form__option" data-step-form-option data-step-form-field="service" data-value="Web Design">Web Design</button>
+              <button class="step-form__option" data-step-form-option data-step-form-field="service" data-value="Motion Design">Motion Design</button>
+              <button class="step-form__option" data-step-form-option data-step-form-field="service" data-value="Strategy">Strategy</button>
+            </div>
+            <div class="step-form__actions">
+              <button class="step-form__btn step-form__btn--back" data-step-form-back>←</button>
+              <button class="step-form__btn step-form__btn--next" data-step-form-next>Continue →</button>
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="step-form__step" data-step-form-step="3">
+            <p class="step-form__eyebrow">Step 3 of 4</p>
+            <h2 class="step-form__heading">Tell us about your project.</h2>
+            <div class="step-form__field">
+              <label class="step-form__label">Your email</label>
+              <input class="step-form__input" type="email" placeholder="jane@company.com" data-step-form-field="email">
+            </div>
+            <div class="step-form__field">
+              <label class="step-form__label">Budget range</label>
+              <select class="step-form__select" data-step-form-field="budget">
+                <option value="">Select a range</option>
+                <option value="Under $5k">Under $5k</option>
+                <option value="$5k – $15k">$5k – $15k</option>
+                <option value="$15k – $50k">$15k – $50k</option>
+                <option value="$50k+">$50k+</option>
+              </select>
+            </div>
+            <div class="step-form__field">
+              <label class="step-form__label">Brief description</label>
+              <textarea class="step-form__textarea" placeholder="Describe your project briefly..." data-step-form-field="brief"></textarea>
+            </div>
+            <div class="step-form__actions">
+              <button class="step-form__btn step-form__btn--back" data-step-form-back>←</button>
+              <button class="step-form__btn step-form__btn--next" data-step-form-next>Review →</button>
+            </div>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="step-form__step" data-step-form-step="4">
+            <p class="step-form__eyebrow">Step 4 of 4</p>
+            <h2 class="step-form__heading">Looks good?</h2>
+            <p style="opacity:0.5; font-size:0.9rem; line-height:1.5; margin-bottom:28px;">Review your details on the right, then submit when you're ready.</p>
+            <div class="step-form__actions">
+              <button class="step-form__btn step-form__btn--back" data-step-form-back>←</button>
+              <button class="step-form__btn step-form__btn--next" data-step-form-submit>Submit →</button>
+            </div>
+          </div>
+
+          <!-- Done -->
+          <div class="step-form__step" data-step-form-step="done">
+            <div class="step-form__done">
+              <div class="step-form__done-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <h3>Enquiry sent!</h3>
+              <p>We'll be in touch within 1–2 business days.</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Receipt sidebar -->
+      <div class="step-form__receipt" data-step-form-receipt>
+        <p class="step-form__receipt-title">Your enquiry</p>
+        <div class="step-form__receipt-row">
+          <span class="step-form__receipt-label">Name</span>
+          <span class="step-form__receipt-value" data-receipt-field="name"></span>
+        </div>
+        <div class="step-form__receipt-row">
+          <span class="step-form__receipt-label">Service</span>
+          <span class="step-form__receipt-value" data-receipt-field="service"></span>
+        </div>
+        <div class="step-form__receipt-row">
+          <span class="step-form__receipt-label">Email</span>
+          <span class="step-form__receipt-value" data-receipt-field="email"></span>
+        </div>
+        <div class="step-form__receipt-row">
+          <span class="step-form__receipt-label">Budget</span>
+          <span class="step-form__receipt-value" data-receipt-field="budget"></span>
+        </div>
+        <div class="step-form__receipt-row">
+          <span class="step-form__receipt-label">Brief</span>
+          <span class="step-form__receipt-value" data-receipt-field="brief"></span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+  <script>
+    function initMultiStepFormReceipt() {
+      const forms = document.querySelectorAll('[data-step-form-init]');
+
+      forms.forEach(function(form) {
+        const steps = form.querySelectorAll('[data-step-form-step]');
+        const dots = form.querySelectorAll('.step-form__dot');
+        let current = 1;
+
+        function showStep(n) {
+          steps.forEach(function(s) { s.classList.remove('is-active'); });
+          const target = form.querySelector('[data-step-form-step="' + n + '"]');
+          if (!target) return;
+
+          gsap.set(target, { opacity: 0, x: n > current ? 30 : -30 });
+          target.classList.add('is-active');
+          gsap.to(target, { opacity: 1, x: 0, duration: 0.35, ease: 'power2.out' });
+
+          dots.forEach(function(d, i) {
+            d.classList.toggle('is-active', i < n && n <= 4);
+          });
+
+          current = n;
+        }
+
+        function updateReceipt(field, value) {
+          const el = form.querySelector('[data-receipt-field="' + field + '"]');
+          if (el) {
+            gsap.fromTo(el, { opacity: 0, y: -6 }, { opacity: 1, y: 0, duration: 0.25, ease: 'power2.out' });
+            el.textContent = value;
+          }
+        }
+
+        // Next buttons
+        form.querySelectorAll('[data-step-form-next]').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            // Collect data before advancing
+            const stepEl = form.querySelector('[data-step-form-step="' + current + '"]');
+
+            if (current === 1) {
+              const first = form.querySelector('[data-step-form-field="first-name"]').value.trim();
+              const last = form.querySelector('[data-step-form-field="last-name"]').value.trim();
+              if (first || last) updateReceipt('name', [first, last].filter(Boolean).join(' '));
+            }
+            if (current === 3) {
+              const email = form.querySelector('[data-step-form-field="email"]').value.trim();
+              const budget = form.querySelector('[data-step-form-field="budget"]').value;
+              const brief = form.querySelector('[data-step-form-field="brief"]').value.trim();
+              if (email) updateReceipt('email', email);
+              if (budget) updateReceipt('budget', budget);
+              if (brief) updateReceipt('brief', brief.substring(0, 60) + (brief.length > 60 ? '…' : ''));
+            }
+
+            showStep(current + 1);
+          });
+        });
+
+        // Back buttons
+        form.querySelectorAll('[data-step-form-back]').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            showStep(current - 1);
+          });
+        });
+
+        // Submit
+        const submitBtn = form.querySelector('[data-step-form-submit]');
+        if (submitBtn) {
+          submitBtn.addEventListener('click', function() {
+            showStep('done');
+          });
+        }
+
+        // Options
+        form.querySelectorAll('[data-step-form-option]').forEach(function(opt) {
+          opt.addEventListener('click', function() {
+            const field = opt.dataset.stepFormField;
+            form.querySelectorAll('[data-step-form-field="' + field + '"]').forEach(function(o) {
+              o.classList.remove('is-selected');
+            });
+            opt.classList.add('is-selected');
+            updateReceipt('service', opt.dataset.value);
+          });
+        });
+
+        // Live update on input
+        form.querySelectorAll('[data-step-form-field]').forEach(function(input) {
+          if (input.tagName === 'BUTTON') return;
+          input.addEventListener('input', function() {
+            const field = input.dataset.stepFormField;
+            if (field === 'first-name' || field === 'last-name') {
+              const first = form.querySelector('[data-step-form-field="first-name"]').value.trim();
+              const last = form.querySelector('[data-step-form-field="last-name"]').value.trim();
+              updateReceipt('name', [first, last].filter(Boolean).join(' '));
+            } else {
+              updateReceipt(field, input.value);
+            }
+          });
+        });
+      });
+    }
+
+    initMultiStepFormReceipt();
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
+  <script src="lenis-init.js"></script>
+</body>
+</html>

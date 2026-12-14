@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Folder Tabs — Stanley Smith Studios</title>
+  <link rel="stylesheet" href="demo-chrome.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    @font-face {
+      font-family: 'NeueMontreal';
+      src: url('../fonts/NeueMontreal-Regular.otf') format('opentype');
+      font-weight: 400;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'NeueMontreal';
+      src: url('../fonts/NeueMontreal-Medium.otf') format('opentype');
+      font-weight: 500;
+      font-style: normal;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #1a2b1e;
+      color: #e8f0e9;
+      font-family: 'NeueMontreal', 'Inter', Arial, sans-serif;
+      font-weight: 400;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .folder-tabs__outer {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: calc(100vh - 56px);
+      padding: 60px 24px 80px;
+    }
+
+    .folder-tabs__wrap {
+      width: 100%;
+      max-width: 760px;
+    }
+
+    /* Tab strip */
+    .folder-tabs__tabs {
+      display: flex;
+      gap: 4px;
+      padding: 0 0 0 0;
+      position: relative;
+      z-index: 2;
+    }
+
+    .folder-tabs__tab {
+      padding: 10px 22px;
+      background: rgba(232,240,233,0.07);
+      border: 1px solid rgba(232,240,233,0.1);
+      border-bottom: none;
+      border-radius: 10px 10px 0 0;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: rgba(232,240,233,0.5);
+      transition: background 0.2s, color 0.2s;
+      position: relative;
+      bottom: -1px;
+      white-space: nowrap;
+    }
+
+    .folder-tabs__tab:hover {
+      color: rgba(232,240,233,0.8);
+      background: rgba(232,240,233,0.1);
+    }
+
+    .folder-tabs__tab.is-active {
+      background: #243328;
+      color: #e8f0e9;
+      border-color: rgba(232,240,233,0.12);
+      border-bottom-color: #243328;
+    }
+
+    /* Content area */
+    .folder-tabs__content-wrap {
+      background: #243328;
+      border: 1px solid rgba(232,240,233,0.12);
+      border-radius: 0 12px 12px 12px;
+      position: relative;
+      overflow: hidden;
+      min-height: 440px;
+    }
+
+    .folder-tabs__panel {
+      display: none;
+      padding: 48px 44px;
+    }
+
+    .folder-tabs__panel.is-active {
+      display: block;
+    }
+
+    .folder-tabs__panel-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      opacity: 0.4;
+      margin-bottom: 20px;
+    }
+
+    .folder-tabs__panel-title {
+      font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+      font-weight: 500;
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      margin-bottom: 20px;
+    }
+
+    .folder-tabs__panel-body {
+      font-size: 1rem;
+      line-height: 1.65;
+      opacity: 0.6;
+      max-width: 500px;
+    }
+
+    .folder-tabs__panel-visual {
+      margin-top: 36px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .folder-tabs__panel-card {
+      background: rgba(232,240,233,0.05);
+      border: 1px solid rgba(232,240,233,0.08);
+      border-radius: 10px;
+      padding: 20px;
+      aspect-ratio: 1;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .folder-tabs__panel-card span {
+      font-size: 0.75rem;
+      opacity: 0.4;
+      font-weight: 500;
+    }
+
+    @media (max-width: 600px) {
+      .folder-tabs__tabs { overflow-x: auto; padding-bottom: 0; }
+      .folder-tabs__panel { padding: 32px 24px; }
+      .folder-tabs__panel-visual { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="demo-chrome">
+    <a class="demo-chrome__back" href="../index.html">← Back</a>
+    <span class="demo-chrome__title">Folder Tabs</span>
+    <a class="demo-chrome__cta" href="https://calendly.com/stanleysmithstudios/30min" target="_blank" rel="noopener">Book a call</a>
+  </div>
+
+  <div class="folder-tabs__outer">
+    <div class="folder-tabs__wrap" data-folder-tabs-init>
+
+      <div class="folder-tabs__tabs" data-folder-tabs-list>
+        <button class="folder-tabs__tab is-active" data-folder-tabs-trigger data-index="0">Branding</button>
+        <button class="folder-tabs__tab" data-folder-tabs-trigger data-index="1">Web Design</button>
+        <button class="folder-tabs__tab" data-folder-tabs-trigger data-index="2">Motion</button>
+        <button class="folder-tabs__tab" data-folder-tabs-trigger data-index="3">Strategy</button>
+      </div>
+
+      <div class="folder-tabs__content-wrap" data-folder-tabs-content>
+
+        <div class="folder-tabs__panel is-active" data-folder-tabs-panel data-index="0">
+          <p class="folder-tabs__panel-eyebrow">Service 01</p>
+          <h2 class="folder-tabs__panel-title">Brand Identity</h2>
+          <p class="folder-tabs__panel-body">We build brand systems that hold up everywhere — from a business card to a billboard. Rooted in strategy, executed with obsessive craft.</p>
+          <div class="folder-tabs__panel-visual">
+            <div class="folder-tabs__panel-card"><span>Logo</span></div>
+            <div class="folder-tabs__panel-card"><span>Typography</span></div>
+            <div class="folder-tabs__panel-card"><span>Color</span></div>
+          </div>
+        </div>
+
+        <div class="folder-tabs__panel" data-folder-tabs-panel data-index="1">
+          <p class="folder-tabs__panel-eyebrow">Service 02</p>
+          <h2 class="folder-tabs__panel-title">Web Design</h2>
+          <p class="folder-tabs__panel-body">We design digital experiences that convert. Every layout decision is intentional, every interaction earns its place.</p>
+          <div class="folder-tabs__panel-visual">
+            <div class="folder-tabs__panel-card"><span>UI Design</span></div>
+            <div class="folder-tabs__panel-card"><span>Prototyping</span></div>
+            <div class="folder-tabs__panel-card"><span>Dev</span></div>
+          </div>
+        </div>
+
+        <div class="folder-tabs__panel" data-folder-tabs-panel data-index="2">
+          <p class="folder-tabs__panel-eyebrow">Service 03</p>
+          <h2 class="folder-tabs__panel-title">Motion Design</h2>
+          <p class="folder-tabs__panel-body">Animation that communicates — not decoration. We choreograph motion to guide attention and add personality to every touchpoint.</p>
+          <div class="folder-tabs__panel-visual">
+            <div class="folder-tabs__panel-card"><span>UI Motion</span></div>
+            <div class="folder-tabs__panel-card"><span>Video</span></div>
+            <div class="folder-tabs__panel-card"><span>3D</span></div>
+          </div>
+        </div>
+
+        <div class="folder-tabs__panel" data-folder-tabs-panel data-index="3">
+          <p class="folder-tabs__panel-eyebrow">Service 04</p>
+          <h2 class="folder-tabs__panel-title">Strategy</h2>
+          <p class="folder-tabs__panel-body">Great design starts with clear thinking. We dig into your positioning, audience, and goals before a single pixel is touched.</p>
+          <div class="folder-tabs__panel-visual">
+            <div class="folder-tabs__panel-card"><span>Research</span></div>
+            <div class="folder-tabs__panel-card"><span>Positioning</span></div>
+            <div class="folder-tabs__panel-card"><span>Messaging</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+  <script>
+    function initFolderTabs() {
+      const instances = document.querySelectorAll('[data-folder-tabs-init]');
+
+      instances.forEach(function(wrap) {
+        const triggers = wrap.querySelectorAll('[data-folder-tabs-trigger]');
+        const panels = wrap.querySelectorAll('[data-folder-tabs-panel]');
+        let activeIndex = 0;
+
+        function switchTo(index) {
+          if (index === activeIndex) return;
+
+          const outPanel = wrap.querySelector('[data-folder-tabs-panel][data-index="' + activeIndex + '"]');
+          const inPanel = wrap.querySelector('[data-folder-tabs-panel][data-index="' + index + '"]');
+
+          triggers.forEach(function(t) { t.classList.remove('is-active'); });
+          wrap.querySelector('[data-folder-tabs-trigger][data-index="' + index + '"]').classList.add('is-active');
+
+          gsap.to(outPanel, {
+            opacity: 0,
+            y: -10,
+            duration: 0.2,
+            ease: 'power2.in',
+            onComplete: function() {
+              outPanel.classList.remove('is-active');
+              inPanel.classList.add('is-active');
+              gsap.fromTo(inPanel, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power2.out' });
+            }
+          });
+
+          activeIndex = index;
+        }
+
+        triggers.forEach(function(trigger) {
+          trigger.addEventListener('click', function() {
+            switchTo(parseInt(trigger.dataset.index));
+          });
+        });
+      });
+    }
+
+    initFolderTabs();
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
+  <script src="lenis-init.js"></script>
+</body>
+</html>
