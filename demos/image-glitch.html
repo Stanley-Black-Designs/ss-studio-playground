@@ -6,13 +6,60 @@
   <link rel="stylesheet" href="demo-chrome.css">
   <style>
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-    body{background:#0c0d10;color:#f0f0f2;padding-top:50px;min-height:100vh;display:flex;align-items:center;justify-content:center}
+    body{background:#0c0d10;color:#f0f0f2;padding-top:50px;overflow:hidden;height:100vh}
 
     .demo-wrapper {
-      width: min(500px, 90vw);
-      aspect-ratio: 2/3;
-      position: relative;
+      position: fixed;
+      inset: 0;
+      top: 50px;
     }
+
+    .demo-text {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 3em;
+      background: linear-gradient(to top, rgba(0,0,0,0.65) 0%, transparent 55%);
+      pointer-events: none;
+    }
+
+    .demo-text__eyebrow {
+      font-size: 0.75em;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.55;
+      margin-bottom: 0.6em;
+    }
+
+    .demo-text__h {
+      font-size: clamp(2.5em, 5vw, 5em);
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      max-width: 8em;
+      margin-bottom: 1.5em;
+    }
+
+    .demo-text__cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5em;
+      padding: 0.75em 1.5em;
+      border-radius: 100em;
+      background: #0064E7;
+      color: #fff;
+      font-size: 0.875em;
+      font-weight: 500;
+      text-decoration: none;
+      pointer-events: all;
+      width: fit-content;
+      transition: opacity 0.2s;
+    }
+
+    .demo-text__cta:hover { opacity: 0.85; }
 
     .image-glitch-effect {
       pointer-events: none;
@@ -61,6 +108,11 @@
     <div data-image-glitch-init="" class="image-glitch-effect"  aria-hidden="true">
       <img data-image-glitch-src="" class="image-glitch-effect__img" src="https://cdn.prod.website-files.com/6b05d8fffb80cc6190b184ce/6b05db611bb4d8a5626f204d_elegant-silhouette-against-warm-gradient-background-original.avif" loading="lazy" alt="">
       <canvas data-image-glitch-canvas="" class="image-glitch-effect__canvas"></canvas>
+    </div>
+    <div class="demo-text">
+      <p class="demo-text__eyebrow">Stanley Smith Studios</p>
+      <h2 class="demo-text__h">Motion that moves people</h2>
+      <a href="https://calendly.com/stanleysmithstudios/30min" target="_blank" rel="noopener" class="demo-text__cta">Book a call →</a>
     </div>
   </div>
 
