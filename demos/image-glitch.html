@@ -1,197 +1,402 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Image Glitch Effect — Stanley Smith Studios</title>
   <link rel="stylesheet" href="demo-chrome.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: #0c0d10;
-      color: #f0f0f2;
-      font-family: 'Inter', sans-serif;
-      min-height: 100vh;
-    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{background:#0c0d10;color:#f0f0f2;padding-top:50px;min-height:100vh;display:flex;align-items:center;justify-content:center}
 
-    .image-glitch__wrap {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: calc(100vh - 56px);
-      padding: 40px 24px;
-    }
-
-    .image-glitch__grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 24px;
-      max-width: 900px;
-      width: 100%;
-    }
-
-    .image-glitch__item {
+    .demo-wrapper {
+      width: min(500px, 90vw);
+      aspect-ratio: 2/3;
       position: relative;
-      aspect-ratio: 4 / 3;
-      border-radius: 12px;
+    }
+
+    .image-glitch-effect {
+      pointer-events: none;
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
       overflow: hidden;
-      cursor: none;
     }
 
-    .image-glitch__item canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      position: absolute;
-      inset: 0;
-    }
-
-    .image-glitch__item img {
-      display: block;
-      width: 100%;
-      height: 100%;
+    .image-glitch-effect__img {
       object-fit: cover;
+      width: 100%;
+      height: 100%;
+      display: block;
       position: absolute;
-      inset: 0;
-      opacity: 0;
+      top: 0;
+      left: 0;
     }
 
-    @media (max-width: 600px) {
-      .image-glitch__grid { grid-template-columns: 1fr; }
+    .image-glitch-effect__canvas {
+      visibility: hidden;
+      width: 100%;
+      height: 100%;
+      display: block;
+      position: absolute;
+      top: 0;
+      left: 0;
     }
   </style>
 </head>
 <body>
-
   <div class="demo-chrome">
-    <a class="demo-chrome__back" href="../index.html">← Back</a>
-    <span class="demo-chrome__title">Image Glitch Effect</span>
-    <a class="demo-chrome__cta" href="https://calendly.com/stanleysmithstudios/30min" target="_blank" rel="noopener">Book a call</a>
+    <div class="demo-chrome__left">
+      <a href="../index.html" class="demo-chrome__back"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Back to Playground</a>
+      <div class="demo-chrome__sep"></div><span class="demo-chrome__title">Image Glitch Effect</span>
+    </div>
+    <a href="https://calendly.com/stanleysmithstudios/30min" target="_blank" rel="noopener" class="demo-chrome__cta">Have a project in mind?</a>
+  </div>
+  <div class="demo-chrome-mobile-cta">
+    <a href="https://calendly.com/stanleysmithstudios/30min" target="_blank" rel="noopener">Have a project in mind?</a>
   </div>
 
-  <div class="image-glitch__wrap">
-    <div class="image-glitch__grid" data-image-glitch-init>
-      <div class="image-glitch__item" data-image-glitch-src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=800&q=80">
-        <canvas data-image-glitch-canvas></canvas>
-        <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=800&q=80" alt="" crossorigin="anonymous">
-      </div>
-      <div class="image-glitch__item" data-image-glitch-src="https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=800&q=80">
-        <canvas data-image-glitch-canvas></canvas>
-        <img src="https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=800&q=80" alt="" crossorigin="anonymous">
-      </div>
-      <div class="image-glitch__item" data-image-glitch-src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=800&q=80">
-        <canvas data-image-glitch-canvas></canvas>
-        <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=800&q=80" alt="" crossorigin="anonymous">
-      </div>
-      <div class="image-glitch__item" data-image-glitch-src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&q=80">
-        <canvas data-image-glitch-canvas></canvas>
-        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&q=80" alt="" crossorigin="anonymous">
-      </div>
+  <div class="demo-wrapper">
+    <div data-image-glitch-init="" class="image-glitch-effect"  aria-hidden="true">
+      <img data-image-glitch-src="" class="image-glitch-effect__img" src="https://cdn.prod.website-files.com/6b05d8fffb80cc6190b184ce/6b05db611bb4d8a5626f204d_elegant-silhouette-against-warm-gradient-background-original.avif" loading="lazy" alt="">
+      <canvas data-image-glitch-canvas="" class="image-glitch-effect__canvas"></canvas>
     </div>
   </div>
 
   <script>
-    function initImageGlitchEffect() {
-      const items = document.querySelectorAll('[data-image-glitch-src]');
+function initImageGlitchEffect() {
+  const instances = document.querySelectorAll('[data-image-glitch-init]');
+  const hover = window.matchMedia('(any-hover: hover) and (any-pointer: fine)');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-      items.forEach(function(item) {
-        const canvas = item.querySelector('[data-image-glitch-canvas]');
-        const img = item.querySelector('img');
-        const ctx = canvas.getContext('2d');
-        let animFrame = null;
-        let isHovered = false;
-        let glitchIntensity = 0;
-        let targetIntensity = 0;
+  const pixelSize = 32;
+  const distortionStrength = 1;
+  const glitchStrength = 1;
+  const elasticity = 0.25;
+  const fadeDuration = 1;
+  const cursorRadius = 0.2;
+  const movementStrength = 3;
+  const resolution = 1;
+  const crossOrigin = true;
 
-        function resize() {
-          canvas.width = item.offsetWidth;
-          canvas.height = item.offsetHeight;
-          drawFrame();
+  // Autoplay
+  const autoplay = true;
+  const autoplayDelay = 2;
+  const autoplayInterval = 1;
+  const autoplayDuration = 0.6;
+  const autoplayStrength = 0.8;
+  const autoplayRadius = 0.2;
+
+  if (!instances.length || (!hover.matches && !autoplay) || reducedMotion.matches) return;
+
+  const cleanups = [];
+  instances.forEach((instance) => {
+    const image = instance.querySelector('[data-image-glitch-src]');
+    const canvas = instance.querySelector('[data-image-glitch-canvas]');
+    if (!image || !canvas || instance.imageGlitchCleanup) return;
+    canvas.style.visibility = 'hidden';
+    const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false });
+    if (!gl) return;
+    if ('drawingBufferColorSpace' in gl) gl.drawingBufferColorSpace = 'srgb';
+    const shaders = [];
+    function shader(type, source) {
+      const item = gl.createShader(type);
+      gl.shaderSource(item, source);
+      gl.compileShader(item);
+      shaders.push(item);
+      if (!gl.getShaderParameter(item, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(item));
+      return item;
+    }
+    const program = gl.createProgram();
+    try {
+      gl.attachShader(program, shader(gl.VERTEX_SHADER, `
+        attribute vec2 position;
+        varying vec2 uv;
+        void main() { uv = position * 0.5 + 0.5; gl_Position = vec4(position, 0.0, 1.0); }
+      `));
+      gl.attachShader(program, shader(gl.FRAGMENT_SHADER, `
+        precision mediump float;
+        varying vec2 uv;
+        uniform sampler2D picture;
+        uniform vec2 aspect;
+        uniform vec2 cover;
+        uniform float radius;
+        uniform float strength;
+        uniform float glitchStrength;
+        uniform float pixelSize;
+        uniform float time;
+        uniform vec3 pointer;
+        uniform vec2 movement;
+        float hash(vec2 p) {
+          return fract(sin(dot(p, vec2(127.1, 311.7))) * 437.5);
         }
-
-        function drawFrame() {
-          if (!img.complete || img.naturalWidth === 0) return;
-
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-          if (glitchIntensity < 0.01) {
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        void main() {
+          vec2 p = uv * aspect;
+          if (pointer.z < 0.001 || distance(p, pointer.xy) > radius * 2.5) {
+            gl_FragColor = vec4(0.0);
             return;
           }
-
-          // Draw base image
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-          const slices = Math.floor(3 + glitchIntensity * 12);
-          for (let i = 0; i < slices; i++) {
-            const y = Math.random() * canvas.height;
-            const h = Math.random() * (canvas.height / 6) + 2;
-            const offset = (Math.random() - 0.5) * glitchIntensity * 60;
-
-            // R channel
-            ctx.save();
-            ctx.globalCompositeOperation = 'screen';
-            ctx.globalAlpha = 0.4 * glitchIntensity;
-            ctx.drawImage(img, offset * 1.5, 0, canvas.width, canvas.height);
-            ctx.restore();
-
-            // Block displacement
-            const srcY = Math.random() * canvas.height;
-            ctx.drawImage(img, 0, srcY, canvas.width, h, offset, y, canvas.width, h);
-          }
-
-          // RGB split
-          if (glitchIntensity > 0.3) {
-            const off = glitchIntensity * 8;
-            ctx.save();
-            ctx.globalCompositeOperation = 'screen';
-            ctx.globalAlpha = 0.25;
-
-            // Red channel
-            ctx.filter = 'url(#red)';
-            ctx.drawImage(img, -off, 0, canvas.width, canvas.height);
-
-            // Blue channel
-            ctx.drawImage(img, off, 0, canvas.width, canvas.height);
-            ctx.restore();
-          }
+          float cellSize = pixelSize / 900.0;
+          vec2 cell = floor(p / cellSize);
+          vec2 center = (cell + 0.5) * cellSize;
+          float random = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 437.5);
+          vec2 delta = center - pointer.xy;
+          float envelope = exp(-dot(delta, delta) / (radius * radius * 0.48));
+          float activation = envelope * pointer.z;
+          vec2 flow = (delta * 0.3 + movement * (0.6 + random * 0.8)) * activation * strength;
+          vec2 samplePosition = mix(p, center, min(activation * 0.9 * strength, 0.9));
+          float tick = floor(time * 9.0);
+          float band = floor(p.y / (cellSize * 0.35));
+          float noise = hash(vec2(band, tick));
+          float glitch = activation * glitchStrength;
+          float tear = (noise - 0.5) * step(0.55, noise) * glitch * 0.12;
+          flow.x += tear;
+          vec2 sampleUV = ((samplePosition - flow) / aspect - 0.5) * cover + 0.5;
+          vec2 split = vec2((0.002 + abs(tear) * 0.12) * glitch, 0.0) * cover / aspect;
+          vec3 color;
+          color.r = texture2D(picture, clamp(sampleUV + split, 0.001, 0.999)).r;
+          color.g = texture2D(picture, clamp(sampleUV, 0.001, 0.999)).g;
+          color.b = texture2D(picture, clamp(sampleUV - split, 0.001, 0.999)).b;
+          float scanline = sin(p.y * 1800.0) * 0.025;
+          float staticNoise = (hash(vec2(floor(p.x * 700.0) + tick, band)) - 0.5) * 0.07;
+          color += (scanline + staticNoise) * min(glitch, 1.0);
+          float opacity = smoothstep(0.005, 0.12, activation * max(strength, glitchStrength));
+          gl_FragColor = vec4(clamp(color, 0.0, 1.0) * opacity, opacity);
         }
+      `));
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+    } catch (error) {
+      console.warn('Image glitch:', error.message);
+      shaders.forEach((item) => gl.deleteShader(item));
+      gl.deleteProgram(program);
+      return;
+    }
+    gl.useProgram(program);
+    const buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+    const position = gl.getAttribLocation(program, 'position');
+    gl.enableVertexAttribArray(position);
+    gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+    const uniforms = {};
+    ['picture', 'aspect', 'cover', 'radius', 'strength', 'glitchStrength', 'pixelSize', 'time', 'pointer', 'movement'].forEach((name) => { uniforms[name] = gl.getUniformLocation(program, name); });
+    const texture = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.uniform1i(uniforms.picture, 0);
+    gl.uniform1f(uniforms.pixelSize, pixelSize);
+    gl.uniform1f(uniforms.strength, distortionStrength);
+    gl.uniform1f(uniforms.glitchStrength, glitchStrength);
+    const spring = 0.045 / (1 + elasticity * 0.6), damping = Math.min(0.97, 0.78 + elasticity * 0.1);
 
-        function animate() {
-          glitchIntensity += (targetIntensity - glitchIntensity) * 0.12;
-          drawFrame();
-          animFrame = requestAnimationFrame(animate);
+    const pointer = { x: 0, y: 0, targetX: 0, targetY: 0, strength: 0, active: false, lastMove: 0 };
+    const movement = { x: 0, y: 0, vx: 0, vy: 0 };
+    let ready = false, visible = false, frame = 0, previous = 0, width = 0, height = 0, effectScale = 1, bounds = null;
+    let autoplayTimer = 0, autoplayEnd = 0;
+    canvas.style.visibility = 'hidden';
+
+    function draw(timestamp) {
+      frame = 0;
+      if (!ready || !width || !height || !visible || document.hidden || (!hover.matches && !autoplay) || reducedMotion.matches) return;
+      if (previous && timestamp - previous < 1000 / 30) {
+        frame = requestAnimationFrame(draw);
+        return;
+      }
+      const step = previous ? Math.min((timestamp - previous) / 16.667, 3) : 1;
+      previous = timestamp;
+      const follow = 1 - Math.exp(-0.16 * step);
+      const lastX = pointer.x, lastY = pointer.y;
+      pointer.x += (pointer.targetX - pointer.x) * follow;
+      pointer.y += (pointer.targetY - pointer.y) * follow;
+      const automatic = timestamp < autoplayEnd;
+      const interacting = automatic || (pointer.active && timestamp - pointer.lastMove < 120);
+      const targetStrength = automatic ? autoplayStrength : interacting ? 1 : 0;
+      const fade = 1 - Math.exp(-6.9 * step / 60 / fadeDuration);
+      pointer.strength += (targetStrength - pointer.strength) * (interacting ? follow : fade);
+      if (!interacting && pointer.strength < 0.001) pointer.strength = 0;
+      const vx = (pointer.x - lastX) / step, vy = (pointer.y - lastY) / step;
+      const limit = Math.min(1, cursorRadius * 0.1 / (Math.hypot(vx, vy) || 1));
+      const targetX = vx * limit * movementStrength * 3, targetY = vy * limit * movementStrength * 3;
+      if (elasticity === 0) {
+        movement.x += (targetX - movement.x) * follow;
+        movement.y += (targetY - movement.y) * follow;
+        movement.vx = movement.vy = 0;
+      } else {
+        const substeps = Math.ceil(step), dt = step / substeps;
+        for (let i = 0; i < substeps; i++) {
+          movement.vx = (movement.vx + (targetX - movement.x) * spring * dt) * Math.pow(damping, dt);
+          movement.vy = (movement.vy + (targetY - movement.y) * spring * dt) * Math.pow(damping, dt);
+          movement.x += movement.vx * dt;
+          movement.y += movement.vy * dt;
         }
-
-        img.addEventListener('load', function() {
-          resize();
-          animate();
-        });
-
-        if (img.complete && img.naturalWidth > 0) {
-          resize();
-          animate();
-        }
-
-        item.addEventListener('mouseenter', function() {
-          isHovered = true;
-          targetIntensity = 1;
-        });
-
-        item.addEventListener('mouseleave', function() {
-          isHovered = false;
-          targetIntensity = 0;
-        });
-
-        window.addEventListener('resize', resize);
-      });
+      }
+      gl.uniform1f(uniforms.radius, autoplayEnd > 0 ? autoplayRadius : cursorRadius);
+      gl.uniform1f(uniforms.time, timestamp / 1000);
+      gl.uniform3f(uniforms.pointer, pointer.x, pointer.y, pointer.strength);
+      gl.uniform2f(uniforms.movement, movement.x, movement.y);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+      canvas.style.visibility = pointer.strength > 0 ? 'visible' : 'hidden';
+      if (interacting || pointer.strength > 0) frame = requestAnimationFrame(draw);
+      else {
+        movement.x = movement.y = movement.vx = movement.vy = 0;
+        scheduleAutoplay();
+      }
+    }
+    function scheduleAutoplay() {
+      if (!autoplay || autoplayTimer || !ready || !visible || document.hidden || reducedMotion.matches || !width || !height) return;
+      const idleWait = pointer.lastMove + autoplayDelay * 1000 - performance.now();
+      const pause = autoplayInterval * (0.75 + Math.random() * 0.5) * 1000;
+      autoplayTimer = window.setTimeout(() => {
+        autoplayTimer = 0;
+        if (!ready || !visible || document.hidden || reducedMotion.matches) return;
+        pointer.x = pointer.targetX = (0.15 + Math.random() * 0.7) * width / effectScale;
+        pointer.y = pointer.targetY = (0.15 + Math.random() * 0.7) * height / effectScale;
+        pointer.active = false;
+        autoplayEnd = performance.now() + autoplayDuration * 1000;
+        restart();
+      }, Math.max(idleWait, pause));
+    }
+    function restart() {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      previous = 0;
+      if (reducedMotion.matches || (!hover.matches && !autoplay) || document.hidden || !visible) {
+        clearTimeout(autoplayTimer);
+        autoplayTimer = autoplayEnd = 0;
+        canvas.style.visibility = 'hidden';
+        pointer.active = false;
+        pointer.strength = 0;
+        movement.x = movement.y = movement.vx = movement.vy = 0;
+      }
+      if (visible && !document.hidden) draw(performance.now());
+    }
+    function resize() {
+      clearTimeout(autoplayTimer);
+      autoplayTimer = autoplayEnd = 0;
+      bounds = null;
+      width = instance.clientWidth;
+      height = instance.clientHeight;
+      if (!width || !height) { cancelAnimationFrame(frame); frame = 0; return; }
+      const ratio = Math.min(window.devicePixelRatio || 1, resolution, 1280 / Math.max(width, height));
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      // Equal-height sections use the same pixel size and interaction radius.
+      effectScale = height;
+      const imageRatio = (image.naturalWidth || 1) / (image.naturalHeight || 1), viewRatio = width / height;
+      gl.uniform2f(uniforms.aspect, width / effectScale, height / effectScale);
+      gl.uniform2f(uniforms.cover, Math.min(viewRatio / imageRatio, 1), Math.min(imageRatio / viewRatio, 1));
+      pointer.active = false;
+      pointer.strength = 0;
+      movement.x = movement.y = movement.vx = movement.vy = 0;
+      restart();
+    }
+    function load() {
+      if (!image.naturalWidth) return;
+      try {
+        gl.bindTexture(gl.TEXTURE_2D, texture);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+        const source = document.createElement('canvas');
+        const scale = Math.min(1, 2048 / Math.max(image.naturalWidth, image.naturalHeight));
+        source.width = Math.round(image.naturalWidth * scale);
+        source.height = Math.round(image.naturalHeight * scale);
+        source.getContext('2d', { colorSpace: 'srgb' }).drawImage(image, 0, 0, source.width, source.height);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+        source.width = source.height = 0;
+        ready = true;
+        resize();
+      } catch (error) { console.warn('Image glitch: use a same-origin image or enable CORS.', error.message); }
+    }
+    function move(event) {
+      if (!visible || !ready || !hover.matches || reducedMotion.matches || event.pointerType === 'touch') return;
+      bounds ||= instance.getBoundingClientRect();
+      const x = event.clientX - bounds.left, y = event.clientY - bounds.top;
+      if (x < 0 || y < 0 || x > bounds.width || y > bounds.height) { release(); return; }
+      if (!bounds.width || !bounds.height) return;
+      const pointerX = x / bounds.width * width / effectScale;
+      const pointerY = (1 - y / bounds.height) * height / effectScale;
+      if (!pointer.active || Math.hypot(pointerX - pointer.targetX, pointerY - pointer.targetY) > 0.000001) {
+        pointer.lastMove = performance.now();
+      }
+      clearTimeout(autoplayTimer);
+      autoplayTimer = 0;
+      if (autoplayEnd) {
+        autoplayEnd = 0;
+        pointer.active = false;
+        pointer.strength = 0;
+      }
+      pointer.targetX = pointerX;
+      pointer.targetY = pointerY;
+      if (!pointer.active && pointer.strength < 0.01) {
+        pointer.x = pointer.targetX;
+        pointer.y = pointer.targetY;
+      }
+      pointer.active = true;
+      if (!frame) restart();
+    }
+    function release() {
+      pointer.active = false;
+      if (!frame && pointer.strength > 0) restart();
+    }
+    function invalidate() { bounds = null; release(); }
+    function lost() { cleanup(); }
+    const resizeObserver = new ResizeObserver(resize);
+    const intersectionObserver = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (!visible) pointer.active = false; restart(); });
+    const events = { pointermove: move, pointerleave: release, visibilitychange: restart };
+    Object.entries(events).forEach(([name, handler]) => document.addEventListener(name, handler, { passive: true }));
+    reducedMotion.addEventListener('change', restart);
+    hover.addEventListener('change', restart);
+    window.addEventListener('scroll', invalidate, { passive: true, capture: true });
+    window.addEventListener('resize', invalidate, { passive: true });
+    window.addEventListener('blur', release);
+    image.addEventListener('load', load);
+    canvas.addEventListener('webglcontextlost', lost);
+    resizeObserver.observe(instance);
+    intersectionObserver.observe(instance);
+    if (crossOrigin && image.crossOrigin !== 'anonymous') {
+      image.crossOrigin = 'anonymous';
+    } else if (image.complete) {
+      load();
     }
 
-    initImageGlitchEffect();
-  </script>
+    function cleanup() {
+      clearTimeout(autoplayTimer);
+      cancelAnimationFrame(frame);
+      ready = false;
+      resizeObserver.disconnect();
+      intersectionObserver.disconnect();
+      Object.entries(events).forEach(([name, handler]) => document.removeEventListener(name, handler));
+      reducedMotion.removeEventListener('change', restart);
+      hover.removeEventListener('change', restart);
+      window.removeEventListener('scroll', invalidate, true);
+      window.removeEventListener('resize', invalidate);
+      window.removeEventListener('blur', release);
+      image.removeEventListener('load', load);
+      canvas.removeEventListener('webglcontextlost', lost);
+      gl.deleteTexture(texture);
+      gl.deleteBuffer(buffer);
+      gl.deleteProgram(program);
+      shaders.forEach((item) => gl.deleteShader(item));
+      canvas.style.visibility = 'hidden';
+      canvas.width = canvas.height = 1;
+      delete instance.imageGlitchCleanup;
+    }
+    instance.imageGlitchCleanup = cleanup;
+    cleanups.push(cleanup);
+  });
+  return () => cleanups.forEach((cleanup) => cleanup());
+}
 
+// Initialize Image Glitch Effect
+document.addEventListener('DOMContentLoaded', function() {
+  initImageGlitchEffect();
+});
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
   <script src="lenis-init.js"></script>
 </body>

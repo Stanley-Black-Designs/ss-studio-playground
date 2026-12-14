@@ -1,176 +1,298 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Circle Marquee (Directional) — Stanley Smith Studios</title>
   <link rel="stylesheet" href="demo-chrome.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: #0c0d10;
-      color: #f0f0f2;
-      font-family: 'Inter', sans-serif;
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{background:#0c0d10;color:#f0f0f2;padding-top:50px}
+
+    .demo-resource {
+      position: relative;
       min-height: 400svh;
+      overflow-anchor: none;
     }
 
-    .circle-marquee__wrap {
+    .demo-resource__sticky {
       position: sticky;
       top: 0;
-      height: 100svh;
-      overflow: hidden;
       display: flex;
-      justify-content: center;
       align-items: center;
+      justify-content: center;
+      height: 100dvh;
+    }
+
+    .circle-marquee {
+      position: relative;
+      flex: none;
+      width: 100vw;
+      height: 100dvh;
+    }
+
+    .circle-marquee__collection {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
     }
 
     .circle-marquee__list {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      justify-content: center;
-      align-items: center;
+      position: relative;
+      flex: none;
+      width: min(60vw, 58svh);
+      aspect-ratio: 1;
+      will-change: transform;
     }
 
     .circle-marquee__item {
       position: absolute;
-      width: 18vw;
-      aspect-ratio: 3 / 4;
-      border-radius: 999px;
-      overflow: hidden;
-      transform-origin: center center;
+      top: 50%;
+      left: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 27%;
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+      will-change: transform;
     }
 
-    .circle-marquee__item img {
+    .circle-marquee__card {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 0.25em;
+    }
+
+    .cover-image {
+      position: absolute;
+      top: 0;
+      left: 0;
       width: 100%;
       height: 100%;
+      border-radius: inherit;
       object-fit: cover;
-      display: block;
-    }
-
-    .circle-marquee__center {
-      position: relative;
-      z-index: 10;
-      text-align: center;
-      pointer-events: none;
-    }
-
-    .circle-marquee__center h2 {
-      font-size: clamp(2rem, 5vw, 4rem);
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      line-height: 1.1;
-    }
-
-    .circle-marquee__center p {
-      margin-top: 1rem;
-      font-size: 1rem;
-      opacity: 0.5;
     }
   </style>
 </head>
 <body>
-
   <div class="demo-chrome">
-    <a class="demo-chrome__back" href="../index.html">← Back</a>
-    <span class="demo-chrome__title">Circle Marquee (Directional)</span>
-    <a class="demo-chrome__cta" href="https://calendly.com/stanleysmithstudios/30min" target="_blank" rel="noopener">Book a call</a>
+    <div class="demo-chrome__left">
+      <a href="../index.html" class="demo-chrome__back"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Back to Playground</a>
+      <div class="demo-chrome__sep"></div><span class="demo-chrome__title">Circle Marquee (Directional)</span>
+    </div>
+    <a href="https://calendly.com/stanleysmithstudios/30min" target="_blank" rel="noopener" class="demo-chrome__cta">Have a project in mind?</a>
+  </div>
+  <div class="demo-chrome-mobile-cta">
+    <a href="https://calendly.com/stanleysmithstudios/30min" target="_blank" rel="noopener">Have a project in mind?</a>
   </div>
 
-  <div data-circle-marquee-init>
-    <div class="circle-marquee__wrap">
-      <div class="circle-marquee__list" data-circle-marquee-list>
-        <div class="circle-marquee__item" data-circle-marquee-item>
-          <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&q=80" alt="">
+  <section class="demo-resource">
+    <div class="demo-resource__sticky">
+      <div data-circle-marquee-init="" class="circle-marquee" aria-label="Circle Marquee">
+        <div class="circle-marquee__collection">
+          <div data-circle-marquee-list="" class="circle-marquee__list">
+            <div data-circle-marquee-item="" class="circle-marquee__item">
+            <div class="circle-marquee__card"><img src="https://cdn.prod.website-files.com/6b16922e5fc26bcfe0949d8a/6b1693f47440d547e8de4c01_ethereal-portrait-with-soft-focus-and-gradient-background-small.avif" loading="lazy" alt="" class="cover-image"></div>
+          </div>
+            <div data-circle-marquee-item="" class="circle-marquee__item">
+            <div class="circle-marquee__card"><img src="https://cdn.prod.website-files.com/6b16922e5fc26bcfe0949d8a/6b1693f52eaa0578ee96add2_sunlit-intimate-close-up-portrait-with-soft-shadows-small.avif" loading="lazy" alt="" class="cover-image"></div>
+          </div>
+            <div data-circle-marquee-item="" class="circle-marquee__item">
+            <div class="circle-marquee__card"><img src="https://cdn.prod.website-files.com/6b16922e5fc26bcfe0949d8a/6b1693f50c42fe1209bfbc8f_refreshing-beverage-with-ice-cubes-small.avif" loading="lazy" alt="" class="cover-image"></div>
+          </div>
+            <div data-circle-marquee-item="" class="circle-marquee__item">
+            <div class="circle-marquee__card"><img src="https://cdn.prod.website-files.com/6b16922e5fc26bcfe0949d8a/6b1693f4dc38e252fc257e74_warm-gradient-abstract-background-small.avif" loading="lazy" alt="" class="cover-image"></div>
+          </div>
+            <div data-circle-marquee-item="" class="circle-marquee__item">
+            <div class="circle-marquee__card"><img src="https://cdn.prod.website-files.com/6b16922e5fc26bcfe0949d8a/6b1693f4b1f25654fae933c1_floating-rigatoni-in-warm-minimalist-composition-small.avif" loading="lazy" alt="" class="cover-image"></div>
+          </div>
+            <div data-circle-marquee-item="" class="circle-marquee__item">
+            <div class="circle-marquee__card"><img src="https://cdn.prod.website-files.com/6b16922e5fc26bcfe0949d8a/6b1693f46b0c3dccf3016556_dew-covered-lily-buds-in-low-key-botanical-still-life-small.avif" loading="lazy" alt="" class="cover-image"></div>
+          </div>
+            <div data-circle-marquee-item="" class="circle-marquee__item">
+            <div class="circle-marquee__card"><img src="https://cdn.prod.website-files.com/6b16922e5fc26bcfe0949d8a/6b1693f409bf1313776ad4b2_intricate-details-of-a-green-leaf-small.avif" loading="lazy" alt="" class="cover-image"></div>
+          </div>
+            <div data-circle-marquee-item="" class="circle-marquee__item">
+            <div class="circle-marquee__card"><img src="https://cdn.prod.website-files.com/6b16922e5fc26bcfe0949d8a/6b1693f45085d88a5e0a4a22_moody-close-up-of-dark-walnut-table-edge-in-soft-light-small.avif" loading="lazy" alt="" class="cover-image"></div>
+          </div>
+            <div data-circle-marquee-item="" class="circle-marquee__item">
+            <div class="circle-marquee__card"><img src="https://cdn.prod.website-files.com/6b16922e5fc26bcfe0949d8a/6b1693f4c951bc714a48466e_serene-ocean-waves-at-dusk-small.avif" loading="lazy" alt="" class="cover-image"></div>
+          </div>
+            <div data-circle-marquee-item="" class="circle-marquee__item">
+            <div class="circle-marquee__card"><img src="https://cdn.prod.website-files.com/6b16922e5fc26bcfe0949d8a/6b1693f52eaa0578ee96adcc_thoughtful-male-portrait-against-blue-studio-backdrop-small.avif" loading="lazy" alt="" class="cover-image"></div>
+          </div>
+            <div data-circle-marquee-item="" class="circle-marquee__item">
+            <div class="circle-marquee__card"><img src="https://cdn.prod.website-files.com/6b16922e5fc26bcfe0949d8a/6b1693f4082e8c48f64b11cb_soft-abstract-gradient-in-blue-and-pink-hues-small.avif" loading="lazy" alt="" class="cover-image"></div>
+          </div>
+            <div data-circle-marquee-item="" class="circle-marquee__item">
+            <div class="circle-marquee__card"><img src="https://cdn.prod.website-files.com/6b16922e5fc26bcfe0949d8a/6b1693f4bbea6bc6fe7e64c6_ethereal-motion_-a-blurred-silhouette-in-soft-hues-small.avif" loading="lazy" alt="" class="cover-image"></div>
+          </div>
+          </div>
         </div>
-        <div class="circle-marquee__item" data-circle-marquee-item>
-          <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=400&q=80" alt="">
-        </div>
-        <div class="circle-marquee__item" data-circle-marquee-item>
-          <img src="https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=400&q=80" alt="">
-        </div>
-        <div class="circle-marquee__item" data-circle-marquee-item>
-          <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=400&q=80" alt="">
-        </div>
-        <div class="circle-marquee__item" data-circle-marquee-item>
-          <img src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=400&q=80" alt="">
-        </div>
-        <div class="circle-marquee__item" data-circle-marquee-item>
-          <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&q=80" alt="">
-        </div>
-        <div class="circle-marquee__item" data-circle-marquee-item>
-          <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&q=80" alt="">
-        </div>
-        <div class="circle-marquee__item" data-circle-marquee-item>
-          <img src="https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?w=400&q=80" alt="">
-        </div>
-      </div>
-      <div class="circle-marquee__center">
-        <h2>Circle Marquee</h2>
-        <p>Scroll to rotate</p>
       </div>
     </div>
-  </div>
+  </section>
 
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15/dist/gsap.min.js"></script>
   <script>
-    gsap.registerPlugin(ScrollTrigger);
+function initCircleMarquee() {
+  const cleanups = [];
 
-    function initCircleMarquee() {
-      const wraps = document.querySelectorAll('[data-circle-marquee-init]');
+  document.querySelectorAll('[data-circle-marquee-init]').forEach((root) => {
+    const radiusScale = 1;
+    const autoSpeed = 5;
+    const reverseOnScroll = true;
+    const scrollAcceleration = 2;
+    const maxSpeed = 150;
+    const scrollSpread = 0.4;
+    const scrollTilt = 4;
+    const speedResponse = 0.2;
+    const spreadResponse = 0.4;
+    const scrollRelease = 0.18;
+    const revealDuration = 0.9;
+    const revealStagger = 0.07;
 
-      wraps.forEach(function(wrap) {
-        const list = wrap.querySelector('[data-circle-marquee-list]');
-        const items = wrap.querySelectorAll('[data-circle-marquee-item]');
-        const count = items.length;
-        const radius = Math.min(window.innerWidth, window.innerHeight) * 0.38;
+    const media = gsap.matchMedia();
+    media.add({
+      motion: '(prefers-reduced-motion: no-preference)',
+      reduced: '(prefers-reduced-motion: reduce)'
+    }, (context) => {
+      const list = root.querySelector('[data-circle-marquee-list]');
+      const items = [...root.querySelectorAll('[data-circle-marquee-item]')];
+      if (!list || !items.length) return;
 
-        // Position items in a circle
-        items.forEach(function(item, i) {
-          const angle = (i / count) * 360;
-          const rad = (angle * Math.PI) / 180;
-          const x = Math.sin(rad) * radius;
-          const y = -Math.cos(rad) * radius;
-          gsap.set(item, {
-            x: x,
-            y: y,
-            rotation: angle,
-          });
-        });
+      gsap.set(list, { rotation: 0 });
+      gsap.set(items, { x: 0, y: 0, rotation: 0, xPercent: -50, yPercent: -50 });
 
-        // Rotate the whole list on scroll
-        gsap.to(list, {
-          rotation: 360,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: wrap,
-            start: 'top top',
-            end: 'bottom bottom',
-            scrub: 1,
-          },
-          onUpdate: function() {
-            // Counter-rotate items so images stay upright
-            const listRot = gsap.getProperty(list, 'rotation');
-            items.forEach(function(item) {
-              const baseAngle = parseFloat(item.dataset.baseAngle || 0);
-              gsap.set(item, { rotation: -listRot + (parseFloat(item.dataset.baseAngle) || 0) });
-            });
-          }
-        });
-
-        // Store base angles
-        items.forEach(function(item, i) {
-          item.dataset.baseAngle = (i / count) * 360;
-        });
+      const setRotation = gsap.quickSetter(list, 'rotation', 'deg');
+      const radius = { x: list.clientWidth / 2, y: list.clientHeight / 2 };
+      const state = { angle: 0, speed: autoSpeed, spread: 0 };
+      const cards = items.map((item, index) => {
+        const angle = (index * 360 / items.length - 90) * Math.PI / 180;
+        return {
+          x: gsap.quickSetter(item, 'x', 'px'),
+          y: gsap.quickSetter(item, 'y', 'px'),
+          rotate: gsap.quickSetter(item, 'rotation', 'deg'),
+          directionX: Math.cos(angle),
+          directionY: Math.sin(angle),
+          reveal: 1,
+          spread: 0.85 + Math.sin(index * 1.7) * 0.15,
+          tilt: Math.sin(index * 2.3) * scrollTilt
+        };
       });
-    }
 
-    initCircleMarquee();
+      const render = () => {
+        setRotation(state.angle);
+        cards.forEach((card) => {
+          const distance = radiusScale * card.reveal * (1 + scrollSpread * state.spread * card.spread);
+          card.x(card.directionX * radius.x * distance);
+          card.y(card.directionY * radius.y * distance);
+          card.rotate(-state.angle + state.spread * card.tilt);
+        });
+      };
+
+      const resize = new ResizeObserver(([entry]) => {
+        radius.x = entry.contentRect.width / 2;
+        radius.y = entry.contentRect.height / 2;
+        render();
+      });
+      resize.observe(list);
+      render();
+
+      if (context.conditions.reduced) return () => resize.disconnect();
+
+      const entrance = gsap.timeline({ paused: true, onUpdate: render })
+        .from(cards, { reveal: 0, duration: revealDuration, stagger: revealStagger, ease: 'expo.out' }, 0)
+        .from(items, { autoAlpha: 0, scale: 0.4, duration: revealDuration, stagger: revealStagger, ease: 'expo.out' }, 0);
+      render();
+
+      const speedTo = gsap.quickTo(state, 'speed', { duration: speedResponse, ease: 'power2.out' });
+      const spreadTo = gsap.quickTo(state, 'spread', { duration: spreadResponse, ease: 'power2.out' });
+      let inputDelta = 0;
+      let touchY = null;
+      let direction = 1;
+      let active = false;
+
+      const settle = gsap.delayedCall(scrollRelease, () => {
+        speedTo(direction * autoSpeed);
+        spreadTo(0);
+      }).pause();
+
+      const onWheel = (event) => {
+        if (!active || event.ctrlKey) return;
+        inputDelta += event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1);
+      };
+
+      const onTouch = (event) => {
+        const nextY = event.touches.length === 1 ? event.touches[0].clientY : null;
+        if (active && event.type === 'touchmove' && touchY !== null && nextY !== null) {
+          inputDelta += touchY - nextY;
+        }
+        touchY = nextY;
+      };
+
+      const update = (time, deltaTime) => {
+        if (inputDelta) {
+          direction = reverseOnScroll ? Math.sign(inputDelta) : 1;
+          speedTo(direction * Math.min(maxSpeed, autoSpeed + Math.abs(inputDelta) * scrollAcceleration));
+          spreadTo(1 - Math.exp(-Math.abs(inputDelta) / 55));
+          settle.restart(true);
+        }
+        inputDelta = 0;
+
+        state.angle = (state.angle + state.speed * Math.min(deltaTime / 1000, 0.064)) % 360;
+        render();
+      };
+
+      const observer = new IntersectionObserver(([entry]) => {
+        active = entry.isIntersecting;
+        inputDelta = 0;
+        entrance.paused(!active);
+        if (active) {
+          speedTo(direction * autoSpeed);
+          spreadTo(0);
+          gsap.ticker.add(update);
+        } else {
+          gsap.ticker.remove(update);
+          speedTo.tween.pause();
+          spreadTo.tween.pause();
+          settle.pause();
+        }
+      });
+      observer.observe(root);
+
+      window.addEventListener('wheel', onWheel, { passive: true });
+      window.addEventListener('touchstart', onTouch, { passive: true });
+      window.addEventListener('touchmove', onTouch, { passive: true });
+
+      return () => {
+        resize.disconnect();
+        observer.disconnect();
+        gsap.ticker.remove(update);
+        settle.kill();
+        speedTo.tween.kill();
+        spreadTo.tween.kill();
+        window.removeEventListener('wheel', onWheel);
+        window.removeEventListener('touchstart', onTouch);
+        window.removeEventListener('touchmove', onTouch);
+      };
+    });
+
+    cleanups.push(() => media.revert());
+  });
+
+  return () => cleanups.forEach((cleanup) => cleanup());
+}
+
+// Initialize Circle Marquee (Directional)
+document.addEventListener("DOMContentLoaded", () => {
+  initCircleMarquee();
+});
   </script>
-
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
   <script src="lenis-init.js"></script>
 </body>

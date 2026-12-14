@@ -1,254 +1,299 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Scaling Media on Scroll — Stanley Smith Studios</title>
   <link rel="stylesheet" href="demo-chrome.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
   <style>
-    @font-face {
-      font-family: 'NeueMontreal';
-      src: url('../fonts/NeueMontreal-Regular.otf') format('opentype');
-      font-weight: 400;
-      font-style: normal;
-    }
-    @font-face {
-      font-family: 'NeueMontreal';
-      src: url('../fonts/NeueMontreal-Medium.otf') format('opentype');
-      font-weight: 500;
-      font-style: normal;
-    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{background:#0c0d10;color:#f0f0f2;padding-top:50px}
 
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      background: #f0ebe3;
-      color: #0a0a0a;
-      font-family: 'NeueMontreal', 'Inter', Arial, sans-serif;
-      font-weight: 400;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* ---- Intro section ---- */
-    .scaling-intro {
+    .scaling-media-scroll {
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      padding: 0 48px 80px;
-    }
-
-    .scaling-intro__eyebrow {
-      font-size: 0.75rem;
-      font-weight: 500;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      opacity: 0.4;
-      margin-bottom: 24px;
-    }
-
-    .scaling-intro__heading {
-      font-size: clamp(2.8rem, 7vw, 6rem);
-      font-weight: 500;
-      line-height: 1.0;
-      letter-spacing: -0.03em;
-      max-width: 14ch;
-    }
-
-    /* ---- Scaling media section ---- */
-    .scaling-media__wrap {
       position: relative;
-      padding: 0 0 200px;
     }
 
-    .scaling-media__sticky {
+    .scaling-media-scroll__sticky {
+      height: 100svh;
       position: sticky;
       top: 0;
-      height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      overflow: hidden;
     }
 
-    .scaling-media__inner {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .scaling-media__item {
+    .scaling-media-scroll__collection {
+      pointer-events: none;
       position: absolute;
-      border-radius: 16px;
-      overflow: hidden;
-      will-change: transform, opacity;
+      inset: 0;
     }
 
-    .scaling-media__item img {
-      display: block;
+    .scaling-media-scroll__list {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      perspective: var(--scaling-media-perspective, none);
+      position: relative;
     }
 
-    /* ---- Outro section ---- */
-    .scaling-outro {
-      min-height: 60vh;
-      display: flex;
-      flex-direction: column;
+    .scaling-media-scroll__item {
+      aspect-ratio: 1;
+      opacity: 0;
+      visibility: hidden;
       justify-content: center;
-      padding: 80px 48px;
+      align-items: center;
+      width: clamp(9em, 16vw, 18em);
+      display: flex;
+      position: absolute;
+      top: 50%;
+      left: 50%;
     }
 
-    .scaling-outro__heading {
-      font-size: clamp(2rem, 5vw, 4rem);
+    .demo-media {
+      aspect-ratio: 1;
+      border-radius: .5em;
+      width: 100%;
+      position: relative;
+    }
+
+    .cover-image {
+      border-radius: inherit;
+      width: 100%;
+      height: 100%;
+      display: block;
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
+    .scaling-media-scroll__sticky-inner {
+      z-index: 1;
+      flex-flow: column;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+      padding: 1em;
+      display: flex;
+      position: relative;
+    }
+
+    .scaling-media-scroll__h {
+      text-align: center;
+      letter-spacing: -.04em;
+      max-width: 5em;
+      margin-top: 0;
+      margin-bottom: 0;
+      font-family: Haffer XH, Arial, sans-serif;
+      font-size: clamp(6em, 8vw, 9em);
+      font-weight: 400;
+      line-height: .95;
+    }
+
+    .scaling-media-scroll__p {
+      letter-spacing: -.03em;
+      margin-top: 0;
+      margin-bottom: 0;
+      font-size: clamp(1.75em, 1.75vw, 3.5em);
       font-weight: 500;
-      letter-spacing: -0.025em;
-      line-height: 1.1;
-      max-width: 18ch;
-      margin-bottom: 24px;
+      position: absolute;
+      bottom: 1em;
     }
 
-    .scaling-outro__body {
-      font-size: 1.1rem;
-      line-height: 1.6;
-      opacity: 0.5;
-      max-width: 440px;
-    }
+    @media screen and (max-width: 767px) {
+      .scaling-media-scroll__item {
+        width: 28vw;
+      }
 
-    @media (max-width: 600px) {
-      .scaling-intro { padding: 0 24px 60px; }
-      .scaling-outro { padding: 60px 24px; }
+      .scaling-media-scroll__h {
+        font-size: 15vw;
+      }
     }
   </style>
 </head>
 <body>
-
-  <div class="demo-chrome demo-chrome--light">
-    <a class="demo-chrome__back" href="../index.html">← Back</a>
-    <span class="demo-chrome__title">Scaling Media on Scroll</span>
-    <a class="demo-chrome__cta" href="https://calendly.com/stanleysmithstudios/30min" target="_blank" rel="noopener">Book a call</a>
+  <div class="demo-chrome">
+    <div class="demo-chrome__left">
+      <a href="../index.html" class="demo-chrome__back"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Back to Playground</a>
+      <div class="demo-chrome__sep"></div><span class="demo-chrome__title">Scaling Media on Scroll</span>
+    </div>
+    <a href="https://calendly.com/stanleysmithstudios/30min" target="_blank" rel="noopener" class="demo-chrome__cta">Have a project in mind?</a>
+  </div>
+  <div class="demo-chrome-mobile-cta">
+    <a href="https://calendly.com/stanleysmithstudios/30min" target="_blank" rel="noopener">Have a project in mind?</a>
   </div>
 
-  <section class="scaling-intro">
-    <p class="scaling-intro__eyebrow">Scroll interaction</p>
-    <h1 class="scaling-intro__heading">Media that breathes with your scroll.</h1>
-  </section>
-
-  <div data-scaling-media-scroll-wrap>
-    <div class="scaling-media__wrap">
-      <div class="scaling-media__sticky">
-        <div class="scaling-media__inner" data-scaling-media-scroll-inner>
-
-          <div class="scaling-media__item" data-scaling-media-scroll-item data-index="0"
-            style="width: 60vw; height: 70vh; z-index: 5;">
-            <img src="https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=1200&q=80" alt="" crossorigin="anonymous">
+  <section data-scaling-media-scroll-init="" class="scaling-media-scroll">
+    <div data-scaling-media-scroll-sticky="" class="scaling-media-scroll__sticky">
+      <div class="scaling-media-scroll__sticky-inner">
+        <h2 class="scaling-media-scroll__h">Scaling Media on Scroll</h2>
+        <p class="scaling-media-scroll__p">Start scrolling</p>
+      </div>
+      <div aria-hidden="true" class="scaling-media-scroll__collection">
+        <div class="scaling-media-scroll__list">
+          <div data-scaling-media-scroll-item="" class="scaling-media-scroll__item">
+            <div class="demo-media"><img src="https://cdn.prod.website-files.com/6aec6be472977cd733eddc53/6aec6c3069a4fdd391ef0cbb_surfer.avif" alt="" class="cover-image"></div>
           </div>
-
-          <div class="scaling-media__item" data-scaling-media-scroll-item data-index="1"
-            style="width: 42vw; height: 54vh; z-index: 4; transform: translateX(-34%) translateY(8%);">
-            <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=800&q=80" alt="" crossorigin="anonymous">
+          <div data-scaling-media-scroll-item="" class="scaling-media-scroll__item">
+            <div class="demo-media"><img src="https://cdn.prod.website-files.com/6aec6be472977cd733eddc53/6aec6c30bdd6c84fc59a2812_sculptural-chair.avif" alt="" class="cover-image"></div>
           </div>
-
-          <div class="scaling-media__item" data-scaling-media-scroll-item data-index="2"
-            style="width: 42vw; height: 54vh; z-index: 4; transform: translateX(34%) translateY(-8%);">
-            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&q=80" alt="" crossorigin="anonymous">
+          <div data-scaling-media-scroll-item="" class="scaling-media-scroll__item">
+            <div class="demo-media"><img src="https://cdn.prod.website-files.com/6aec6be472977cd733eddc53/6aec6c30d1a0f3bf35dd511c_soft-forms.avif" alt="" class="cover-image"></div>
           </div>
-
-          <div class="scaling-media__item" data-scaling-media-scroll-item data-index="3"
-            style="width: 30vw; height: 40vh; z-index: 3; transform: translateX(-55%) translateY(-20%);">
-            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&q=80" alt="" crossorigin="anonymous">
+          <div data-scaling-media-scroll-item="" class="scaling-media-scroll__item">
+            <div class="demo-media"><img src="https://cdn.prod.website-files.com/6aec6be472977cd733eddc53/6aec6c30a64b22ec14ef83c3_coastal-beach.avif" alt="" class="cover-image"></div>
           </div>
-
-          <div class="scaling-media__item" data-scaling-media-scroll-item data-index="4"
-            style="width: 30vw; height: 40vh; z-index: 3; transform: translateX(55%) translateY(20%);">
-            <img src="https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?w=600&q=80" alt="" crossorigin="anonymous">
+          <div data-scaling-media-scroll-item="" class="scaling-media-scroll__item">
+            <div class="demo-media"><img src="https://cdn.prod.website-files.com/6aec6be472977cd733eddc53/6aec6c30e899ccd24dbad66c_water-texture.avif" alt="" class="cover-image"></div>
           </div>
-
+          <div data-scaling-media-scroll-item="" class="scaling-media-scroll__item">
+            <div class="demo-media"><img src="https://cdn.prod.website-files.com/6aec6be472977cd733eddc53/6aec6c304ee2f778866ef5b1_eye-portrait.avif" alt="" class="cover-image"></div>
+          </div>
+          <div data-scaling-media-scroll-item="" class="scaling-media-scroll__item">
+            <div class="demo-media"><img src="https://cdn.prod.website-files.com/6aec6be472977cd733eddc53/6aec6c304ee2f778866ef5fb_leather-texture.avif" alt="" class="cover-image"></div>
+          </div>
+          <div data-scaling-media-scroll-item="" class="scaling-media-scroll__item">
+            <div class="demo-media"><img src="https://cdn.prod.website-files.com/6aec6be472977cd733eddc53/6aec6c300af426c40708f6ad_elio-bottle.avif" alt="" class="cover-image"></div>
+          </div>
+          <div data-scaling-media-scroll-item="" class="scaling-media-scroll__item">
+            <div class="demo-media"><img src="https://cdn.prod.website-files.com/6aec6be472977cd733eddc53/6aec6c2f4e647ff2deb3bc3e_single-cloud.avif" alt="" class="cover-image"></div>
+          </div>
+          <div data-scaling-media-scroll-item="" class="scaling-media-scroll__item">
+            <div class="demo-media"><img src="https://cdn.prod.website-files.com/6aec6be472977cd733eddc53/6aec6c3057af133cc1d29188_sandstone.avif" alt="" class="cover-image"></div>
+          </div>
+          <div data-scaling-media-scroll-item="" class="scaling-media-scroll__item">
+            <div class="demo-media"><img src="https://cdn.prod.website-files.com/6aec6be472977cd733eddc53/6aec6c300a97f8cf90c6a7bc_hydrangea.avif" alt="" class="cover-image"></div>
+          </div>
+          <div data-scaling-media-scroll-item="" class="scaling-media-scroll__item">
+            <div class="demo-media"><img src="https://cdn.prod.website-files.com/6aec6be472977cd733eddc53/6aec6c308655271ff93a9b49_sailboats.avif" alt="" class="cover-image"></div>
+          </div>
         </div>
       </div>
-
-      <!-- scroll spacer so sticky runs long enough -->
-      <div style="height: 300vh;"></div>
     </div>
-  </div>
-
-  <section class="scaling-outro">
-    <h2 class="scaling-outro__heading">Every pixel placed with purpose.</h2>
-    <p class="scaling-outro__body">We design and build digital experiences that hold up under scrutiny — and delight on first contact.</p>
   </section>
 
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15/dist/ScrollTrigger.min.js"></script>
   <script>
-    gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger);
 
-    function initScalingMediaScroll() {
-      const wraps = document.querySelectorAll('[data-scaling-media-scroll-wrap]');
+function initScalingMediaScroll() {
+  const scaleStart = 0.4;
+  const scaleEnd = 1.5;
+  const offsetStart = 0.4;
+  const offsetEnd = 1;
+  const perspectiveStrength = 0;
+  const stagger = 0.3;
+  const defaultScrollDistance = 50;
 
-      wraps.forEach(function(wrap) {
-        const items = wrap.querySelectorAll('[data-scaling-media-scroll-item]');
+  const cleanups = [];
 
-        // Set initial state: items are scaled down and invisible
-        gsap.set(items, { scale: 0.6, opacity: 0 });
+  document.querySelectorAll('[data-scaling-media-scroll-init]').forEach(root => {
+    root._scalingMediaCleanup?.();
 
-        // Staggered scale-in as user scrolls into the sticky section
-        gsap.to(items, {
-          scale: 1,
-          opacity: 1,
-          duration: 1,
-          stagger: 0.08,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: wrap,
-            start: 'top 60%',
-            end: 'top top',
-            scrub: 0.8,
-          }
-        });
+    const sticky = root.querySelector('[data-scaling-media-scroll-sticky]');
+    const items = [...root.querySelectorAll('[data-scaling-media-scroll-item]')];
+    if (!sticky || !items.length) return;
 
-        // Scale out the foreground image as scroll progresses
-        const foreground = wrap.querySelector('[data-scaling-media-scroll-item][data-index="0"]');
-        if (foreground) {
-          gsap.fromTo(foreground, { scale: 1 }, {
-            scale: 1.15,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: wrap,
-              start: 'top top',
-              end: 'bottom 50%',
-              scrub: 1,
-            }
-          });
+    const scrollPerItem = Math.max(1, parseFloat(root.getAttribute('data-scaling-media-scroll-distance')) || defaultScrollDistance);
+    const originalHeight = root.style.height;
+    const media = gsap.matchMedia();
+    const offset = Math.random() * Math.PI * 2;
+    const angles = items.map((item, index) => offset + index * 2.399963 + (Math.random() - 0.5) * 0.6);
+    let width = root.clientWidth;
+    let height = sticky.offsetHeight;
+
+    media.add('(prefers-reduced-motion: no-preference)', () => {
+      gsap.set(root, {'--scaling-media-perspective': perspectiveStrength > 0 ? '75em' : 'none'});
+
+      const measure = () => {
+        width = root.clientWidth;
+        height = sticky.offsetHeight;
+        root.style.height = `${height + items.length * scrollPerItem / 100 * height}px`;
+      };
+
+      measure();
+      ScrollTrigger.addEventListener('refreshInit', measure);
+
+      const timeline = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+          trigger: root,
+          start: 'top top',
+          end: () => `+=${root.offsetHeight - sticky.offsetHeight}`,
+          scrub: true,
+          invalidateOnRefresh: true
         }
-
-        // Background items drift slightly apart
-        items.forEach(function(item) {
-          const idx = parseInt(item.dataset.index);
-          if (idx === 0) return;
-          const dir = idx % 2 === 0 ? 1 : -1;
-          gsap.to(item, {
-            y: dir * 40,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: wrap,
-              start: 'top top',
-              end: 'bottom 50%',
-              scrub: 1.5,
-            }
-          });
-        });
       });
-    }
 
-    initScalingMediaScroll();
+      items.forEach((item, index) => {
+        const angle = angles[index];
+        const directionX = Math.cos(angle);
+        const directionY = Math.sin(angle);
+        const position = index * stagger;
+
+        timeline.fromTo(item, {
+          xPercent: -50,
+          yPercent: -50,
+          x: () => directionX * width * (offsetStart * 0.5 + (1 - scaleStart) * 0.30),
+          y: () => directionY * height * (offsetStart * 0.5 + (1 - scaleStart) * 0.30),
+          scale: scaleStart,
+          z: -120 * perspectiveStrength,
+          rotationX: () => gsap.utils.clamp(-10, 10, -directionY * height * 0.005) * perspectiveStrength,
+          rotationY: () => gsap.utils.clamp(-12, 12, directionX * width * 0.005) * perspectiveStrength,
+          transformOrigin: () => `${item.offsetWidth / 2 - directionX * width * 0.30}px ${item.offsetHeight / 2 - directionY * height * 0.30}px`
+        }, {
+          x: () => directionX * width * (offsetEnd * 0.5 + (1 - scaleEnd) * 0.30),
+          y: () => directionY * height * (offsetEnd * 0.5 + (1 - scaleEnd) * 0.30),
+          scale: scaleEnd,
+          z: 80 * perspectiveStrength,
+          rotationX: 0,
+          rotationY: 0,
+          duration: 1
+        }, position);
+
+        timeline.fromTo(item, {
+          autoAlpha: 0,
+          filter: 'blur(0.75em)'
+        }, {
+          autoAlpha: 1,
+          filter: 'blur(0em)',
+          duration: 0.2
+        }, position);
+
+        timeline.to(item, {
+          autoAlpha: 0,
+          filter: 'blur(0.75em)',
+          duration: 0.2
+        }, position + 0.8);
+      });
+
+      const observer = new ResizeObserver(() => {
+        if (width !== root.clientWidth || height !== sticky.offsetHeight) ScrollTrigger.refresh();
+      });
+      observer.observe(root);
+      observer.observe(sticky);
+
+      return () => {
+        observer.disconnect();
+        ScrollTrigger.removeEventListener('refreshInit', measure);
+        root.style.height = originalHeight;
+      };
+    });
+
+    const cleanup = () => {
+      media.revert();
+      delete root._scalingMediaCleanup;
+    };
+
+    root._scalingMediaCleanup = cleanup;
+    cleanups.push(cleanup);
+  });
+
+  return () => cleanups.forEach(cleanup => cleanup());
+}
+
+// Initialize Scaling Media on Scroll (Sticky)
+document.addEventListener("DOMContentLoaded", () => {
+  initScalingMediaScroll();
+});
   </script>
-
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
   <script src="lenis-init.js"></script>
 </body>
